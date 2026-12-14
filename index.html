@@ -1279,6 +1279,8 @@
 
   <script>
     const SPREADSHEET_ID = '1szsYQ3YYsUP7iF3HNHO_373RPNZVlOwRMl6Q8XXzYwc';
+    // Endpoint API terpusat; gunakan deployment Web App yang sama untuk GitHub dan Apps Script.
+    const DASHBOARD_API_URL = 'https://script.google.com/macros/s/AKfycbwJjcnEhEfw2CUOPNkf68GUF0TMZAVpC0f5J_Z9DhUExjjTdEbEgY7qLFm4auzgpQm2zA/exec';
     const EXTERNAL_ACTIVITY_SHEET_ID = '1Xisp7KH0kPS0E6srtpCkY66zrKAa0tyPBHzhimpkGL0';
     const externalActivityState = { headers: [], rows: [], page: 1, pageSize: 20, loaded: false, loading: false };
     const INPUT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeIoO7dhuVfVHxyOa2cFSANW4OBcb8rPVt4NKaSs7q3XaNtJQ/viewform';
@@ -1815,6 +1817,38 @@
       });
     }
 
+    // GitHub Pages memanggil backend Apps Script yang sama melalui JSONP.
+    // Ini menghindari pembacaan GViz langsung yang dapat berbeda format/aksesnya.
+    function fetchAllViaJsonp() {
+      return new Promise((resolve, reject) => {
+        const callbackName = `__dashboardDataCallback_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => finish(new Error('Timeout mengambil data dari Apps Script (20 detik)')), 20000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          script.remove();
+          try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+        }
+        function finish(error, payload) {
+          cleanup();
+          if (error) return reject(error);
+          if (!payload || payload.success !== true) {
+            return reject(new Error((payload && payload.error) || 'API Apps Script mengembalikan data tidak valid'));
+          }
+          if (!Array.isArray(payload.aktif) || !Array.isArray(payload.all) || !Array.isArray(payload.akhir)) {
+            return reject(new Error('Struktur data API tidak lengkap (aktif/all/akhir)'));
+          }
+          resolve(payload);
+        }
+
+        window[callbackName] = payload => finish(null, payload);
+        script.onerror = () => finish(new Error('Tidak dapat mengakses endpoint Apps Script. Periksa deployment dan izin akses Web App.'));
+        script.src = `${DASHBOARD_API_URL}?action=dashboardData&callback=${encodeURIComponent(callbackName)}&_=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+    }
+
     async function fetchSheetRows(sheetName) {
       const cacheBuster = Date.now();
       const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_t=${cacheBuster}`;
@@ -2119,7 +2153,7 @@
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-dot"></span> Live Terhubung';
         } else {
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/30';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Simulasi Offline';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Data Tidak Terhubung';
         }
       }
 
@@ -2130,8 +2164,8 @@
           banner.classList.remove('hidden');
           banner.className = 'rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 transition-all';
           if (bannerIconWrap) bannerIconWrap.className = 'p-2 rounded-xl shrink-0 mt-0.5 bg-amber-500/20 text-amber-500';
-          if (bannerTitle) bannerTitle.textContent = 'Menampilkan Data Simulasi Lokal';
-          if (bannerMessage) bannerMessage.textContent = message || 'Koneksi langsung ke Google Sheets dibatasi atau offline. Dashboard menampilkan contoh data operasional.';
+          if (bannerTitle) bannerTitle.textContent = 'Koneksi Data Bermasalah';
+          if (bannerMessage) bannerMessage.textContent = message || 'Data belum berhasil diambil dari server. Periksa koneksi atau konfigurasi API.';
         }
       }
     }
@@ -2143,41 +2177,23 @@
       if (refreshIcon) refreshIcon.classList.add('animate-spin');
 
       try {
-        if (isGoogleAppsScriptEnv()) {
-          try {
-            const payload = await fetchAllViaAppsScript();
-            state.data.aktif = normalizeAktifRows(payload.aktif || []);
-            state.data.all = normalizeAllRows(payload.all || []);
-            state.data.akhir = normalizeAkhirRows(payload.akhir || []);
-            setConnectionStatus(true);
-          } catch (gasErr) {
-            const [rawAktif, rawAll, rawAkhir] = await Promise.all([
-              fetchSheetRows(SHEET_NAMES.aktif),
-              fetchSheetRows(SHEET_NAMES.all),
-              fetchSheetRows(SHEET_NAMES.akhir)
-            ]);
-            state.data.aktif = normalizeAktifRows(rawAktif);
-            state.data.all = normalizeAllRows(rawAll);
-            state.data.akhir = normalizeAkhirRows(rawAkhir);
-            setConnectionStatus(true);
-          }
-        } else {
-          const [rawAktif, rawAll, rawAkhir] = await Promise.all([
-            fetchSheetRows(SHEET_NAMES.aktif),
-            fetchSheetRows(SHEET_NAMES.all),
-            fetchSheetRows(SHEET_NAMES.akhir)
-          ]);
-          state.data.aktif = normalizeAktifRows(rawAktif);
-          state.data.all = normalizeAllRows(rawAll);
-          state.data.akhir = normalizeAkhirRows(rawAkhir);
-          setConnectionStatus(true);
+        // Di dalam Apps Script gunakan fungsi server lokal; di GitHub gunakan endpoint JSONP.
+        // Keduanya menjalankan getDashboardData() dan readSheetAsObjects() yang sama.
+        const payload = isGoogleAppsScriptEnv()
+          ? await fetchAllViaAppsScript()
+          : await fetchAllViaJsonp();
+
+        if (!payload || payload.success !== true) {
+          throw new Error((payload && payload.error) || 'Server tidak mengembalikan data yang valid');
         }
+
+        state.data.aktif = normalizeAktifRows(payload.aktif);
+        state.data.all = normalizeAllRows(payload.all);
+        state.data.akhir = normalizeAkhirRows(payload.akhir);
+        setConnectionStatus(true);
       } catch (err) {
-        if (!state.data.aktif.length) {
-          applyFallbackDataset(`Gagal memuat Google Sheets (${err.message}). Menampilkan data cadangan lokal.`);
-        } else {
-          setConnectionStatus(false, `Sinkronisasi tertunda (${err.message}). Menampilkan data terakhir.`);
-        }
+        // Jangan mengganti kegagalan koneksi dengan data contoh karena akan tampak seperti data asli.
+        setConnectionStatus(false, `Gagal sinkronisasi: ${err.message}. Data terakhir yang berhasil dimuat tetap dipertahankan.`);
       } finally {
         const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         const lastEl = document.getElementById('lastUpdatedText');
