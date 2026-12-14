@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Peneraan - Kemetrologian Kab. Tangerang</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="https://drive.google.com/thumbnail?id=1hpxQcIckwfeeBg-PiMN6n2WGsd1Vf2vS&sz=w64" />
+  <link rel="shortcut icon" href="https://drive.google.com/thumbnail?id=1hpxQcIckwfeeBg-PiMN6n2WGsd1Vf2vS&sz=w64" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgBase: '#0B0F19',
+            cardDark: '#111827',
+            cardElevated: '#1E293B',
+            borderDark: '#1F2937',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #0B0F19;
+      --bg-header: rgba(11, 15, 25, 0.9);
+      --bg-card: #111827;
+      --bg-elevated: #1E293B;
+      --bg-subtle: rgba(11, 15, 25, 0.45);
+      --border-subtle: #1F2937;
+      --border-strong: #334155;
+      --text-primary: #F3F4F6;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --scrollbar-thumb: #1E293B;
+      --scrollbar-thumb-hover: #334155;
+      --selection-bg: rgba(6, 182, 212, 0.3);
+      --selection-text: #A5F3FC;
+    }
+
+    html.light {
+      --bg-base: #F8FAFC;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F1F5F9;
+      --bg-subtle: rgba(241, 245, 249, 0.7);
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --scrollbar-thumb: #CBD5E1;
+      --scrollbar-thumb-hover: #94A3B8;
+      --selection-bg: rgba(2, 132, 199, 0.2);
+      --selection-text: #0369A1;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    ::selection {
+      background-color: var(--selection-bg);
+      color: var(--selection-text);
+    }
+
+    .theme-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-subtle);
+    }
+    .theme-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-subtle);
+    }
+    .theme-elevated {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+    .theme-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-subtle);
+    }
+    .theme-text-primary {
+      color: var(--text-primary);
+    }
+    .theme-text-secondary {
+      color: var(--text-secondary);
+    }
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    /* Form controls: keep typed text and placeholders readable in both themes. */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      background-color: #1E293B !important;
+      color: #F8FAFC !important;
+      border-color: #64748B !important;
+      caret-color: #22D3EE;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #CBD5E1 !important;
+      opacity: 1;
+    }
+
+    select option {
+      background-color: #1E293B;
+      color: #F8FAFC;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #06B6D4;
+      outline-offset: 1px;
+    }
+
+    html.light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    html.light select,
+    html.light textarea {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: #94A3B8 !important;
+      caret-color: #0369A1;
+    }
+
+    html.light input::placeholder,
+    html.light textarea::placeholder {
+      color: #475569 !important;
+      opacity: 1;
+    }
+
+    html.light select option {
+      background-color: #FFFFFF;
+      color: #0F172A;
+    }
+
+    html.light table thead tr {
+      background-color: #F1F5F9 !important;
+      color: #475569 !important;
+    }
+
+    html.light table thead th {
+      text-align: center !important;
+    }
+
+    html.light table tbody td {
+      text-align: left !important;
+    }
+
+    html.light table tbody {
+      border-color: #E2E8F0 !important;
+    }
+
+    html.light table tbody tr:hover {
+      background-color: #F8FAFC !important;
+    }
+
+    html.light .text-white {
+      color: #0F172A !important;
+    }
+
+    html.light .text-slate-100,
+    html.light .text-slate-200 {
+      color: #1E293B !important;
+    }
+
+    html.light .text-slate-300 {
+      color: #334155 !important;
+    }
+
+    html.light .text-slate-400 {
+      color: #64748B !important;
+    }
+
+    html.light .border-slate-800,
+    html.light .border-slate-800\/80 {
+      border-color: #E2E8F0 !important;
+    }
+
+    html.light .border-slate-700,
+    html.light .border-slate-700\/80 {
+      border-color: #CBD5E1 !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 9999px;
+      border: 2px solid var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    .scorecard-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .scorecard-hover:hover {
+      transform: translateY(-2px);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .animate-pulse-dot {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased flex flex-col lg:flex-row">
+
+  <!-- MOBILE SIDEBAR OVERLAY -->
+  <div id="mobileSidebarBackdrop"
+       onclick="toggleMobileSidebar(false)"
+       class="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <!-- LEFT SIDEBAR SHORTKEY MENU -->
+  <aside id="leftSidebar"
+         aria-label="Menu Navigasi Cepat"
+         class="fixed inset-y-0 left-0 z-50 w-64 shrink-0 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen theme-card border-r flex flex-col justify-between transition-transform duration-200 ease-in-out">
+    <div class="p-4 space-y-5 overflow-y-auto">
+      <!-- Brand / Menu Header -->
+      <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-800/60">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-md shadow-cyan-500/20 shrink-0">
+            <i data-lucide="compass" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Menu Cepat</p>
+            <p class="text-[11px] theme-text-muted">Shortkey Status</p>
+          </div>
+        </div>
+        <button type="button"
+                onclick="toggleMobileSidebar(false)"
+                class="lg:hidden p-1.5 rounded-lg theme-elevated theme-text-muted border"
+                title="Tutup Menu">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Tombol Input Aktivitas dengan Proteksi Password -->
+      <div>
+        <button type="button"
+                onclick="openInputPasswordModal('input')"
+                class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 transition active:scale-[0.98]">
+          <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Input Aktivitas</span>
+        </button>
+      </div>
+
+      <!-- Shortkey Links -->
+      <nav class="space-y-1.5" aria-label="Shortkey Status Pelayanan">
+        <p class="px-2.5 text-[10px] font-semibold uppercase tracking-wider theme-text-muted mb-2">Navigasi Status</p>
+
+        <button id="sideNav-aktif"
+                type="button"
+                onclick="navigateToStatusShortcut('aktif')"
+                class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-cyan-600 dark:text-cyan-300 border border-cyan-500/40 shadow-sm">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
+            <span>Status Aktif</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span id="sideBadgeAktif" class="px-2 py-0.5 text-[11px] rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-200 font-mono">0</span>
+            <kbd class="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded theme-elevated theme-text-muted border">1</kbd>
+          </span>
+        </button>
+
+        <button id="sideNav-akhir"
+                type="button"
+                onclick="navigateToStatusShortcut('akhir')"
+                class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition theme-text-secondary hover:bg-slate-800/40 border border-transparent">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+            <span>Status Akhir</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span id="sideBadgeAkhir" class="px-2 py-0.5 text-[11px] rounded-full theme-elevated theme-text-secondary font-mono">0</span>
+            <kbd class="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded theme-elevated theme-text-muted border">2</kbd>
+          </span>
+        </button>
+
+        <button id="sideNav-all"
+                type="button"
+                onclick="navigateToStatusShortcut('all')"
+                class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition theme-text-secondary hover:bg-slate-800/40 border border-transparent">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="history" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+            <span>Status All</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span id="sideBadgeAll" class="px-2 py-0.5 text-[11px] rounded-full theme-elevated theme-text-secondary font-mono">0</span>
+            <kbd class="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded theme-elevated theme-text-muted border">3</kbd>
+          </span>
+        </button>
+
+      </nav>
+
+      <!-- Tracking SKHP -->
+      <div class="pt-2">
+        <button id="sideNav-tracking-skhp" type="button" onclick="openTrackingSkhpModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold theme-text-secondary hover:bg-cyan-500/10 border border-cyan-500/20 transition">
+          <i data-lucide="search-check" class="w-4 h-4 shrink-0 text-cyan-500"></i>
+          <span>Tracking SKHP</span>
+          <span class="ml-auto text-[10px] theme-text-muted">Cari</span>
+        </button>
+      </div>
+
+      <!-- Quick Jump to Direct Sections -->
+      <div class="pt-3 border-t border-slate-800/60 space-y-1.5">
+        <p class="px-2.5 text-[10px] font-semibold uppercase tracking-wider theme-text-muted mb-2">Lompat Langsung</p>
+        <button type="button"
+                onclick="scrollToElementById('sectionScorecards')"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium theme-text-muted hover:text-cyan-400 hover:bg-slate-800/30 transition">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Kartu Skor &amp; Grafik</span>
+        </button>
+        <button type="button"
+                onclick="scrollToElementById('sectionScorecardAkhir')"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium theme-text-muted hover:text-emerald-400 hover:bg-slate-800/30 transition">
+          <i data-lucide="award" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Kartu Skor Status Akhir</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer Hint -->
+    <div class="p-4 border-t border-slate-800/60 space-y-2.5">
+      <button id="sideNav-rekap-eksternal" type="button" onclick="openInputPasswordModal('rekap')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold theme-text-secondary hover:bg-violet-500/10 border border-violet-500/20 transition">
+        <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0 text-violet-500"></i>
+        <span>Rekap Aktivitas Kerja</span>
+      </button>
+      <div class="rounded-xl theme-subtle border p-3 text-[11px] theme-text-muted space-y-1">
+        <p class="font-semibold theme-text-secondary flex items-center gap-1.5">
+          <i data-lucide="keyboard" class="w-3.5 h-3.5 text-cyan-500"></i>
+          <span>Pintasan Keyboard</span>
+        </p>
+        <p>Tekan <strong class="theme-text-primary font-mono">1</strong> Aktif, <strong class="theme-text-primary font-mono">2</strong> Akhir, <strong class="theme-text-primary font-mono">3</strong> All</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT CONTENT AREA -->
+  <div id="rightContentArea" class="flex-1 min-w-0 flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-30 backdrop-blur-md theme-header border-b">
+    <div class="w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-2.5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Judul Utama Dashboard -->
+        <div class="flex items-center gap-3">
+          <button type="button"
+                  onclick="toggleMobileSidebar(true)"
+                  class="lg:hidden p-2 rounded-xl theme-elevated theme-text-primary border shrink-0"
+                  title="Buka Menu Navigasi">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+            <i data-lucide="gauge" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight theme-text-primary">
+                Dashboard Peneraan
+              </h1>
+              <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400"></span>
+                Sinkronisasi...
+              </span>
+            </div>
+            <p class="text-xs theme-text-muted mt-0.5">
+              Pemantauan Progres Pelayanan &amp; Penerbitan SKHP
+            </p>
+          </div>
+        </div>
+
+        <!-- Logo Terkunci & Identitas Instansi Kanan Atas -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div id="instansiLogoBox" class="w-12 h-12 rounded-xl !bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="instansiLogoImg"
+                 src="https://drive.google.com/thumbnail?id=1hpxQcIckwfeeBg-PiMN6n2WGsd1Vf2vS&sz=w256"
+                 alt="Logo Instansi"
+                 referrerpolicy="no-referrer"
+                 onerror="this.style.display='none'; document.getElementById('instansiLogoFallback').classList.remove('hidden');"
+                 class="w-full h-full object-contain !bg-white" />
+            <i id="instansiLogoFallback" data-lucide="shield-check" class="hidden w-6 h-6 text-amber-500"></i>
+          </div>
+
+          <div class="uppercase leading-snug text-left space-y-0.5 ml-0.5">
+            <p class="text-xs font-extrabold text-amber-600 dark:text-amber-400 tracking-normal">
+              BIDANG KEMETROLOGIAN
+            </p>
+            <p class="text-[11px] font-bold theme-text-primary tracking-normal">
+              DINAS PERINDUSTRIAN DAN PERDAGANGAN
+            </p>
+            <p class="text-[10.5px] font-semibold theme-text-muted tracking-normal">
+              PEMERINTAH KABUPATEN TANGERANG
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Controls Bar -->
+      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-800/40">
+        <div class="text-xs theme-text-muted theme-card border px-3 py-1.5 rounded-xl flex items-center gap-2">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400"></i>
+          <span>Sinkronisasi: <strong id="lastUpdatedText" class="theme-text-primary font-medium">-</strong></span>
+          <span class="opacity-40">&bull;</span>
+          <select id="autoRefreshSelect"
+                  onchange="onChangeAutoRefreshInterval()"
+                  title="Pilih Interval Auto-Refresh"
+                  class="px-2 py-0.5 rounded-lg theme-elevated border text-[11px] font-mono font-semibold text-cyan-600 dark:text-cyan-400 focus:outline-none focus:border-cyan-500 cursor-pointer">
+            <option value="60000">Auto 1 Menit</option>
+            <option value="600000" selected>Auto 10 Menit</option>
+            <option value="0">Auto Off</option>
+          </select>
+        </div>
+
+        <!-- Theme Switcher (Dark / Light) -->
+        <button id="btnThemeToggle"
+                type="button"
+                onclick="toggleTheme()"
+                title="Ganti Tema Dark / Light"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium theme-elevated theme-text-primary border transition hover:border-cyan-500/50">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+          <span id="themeLabel">Light Mode</span>
+        </button>
+
+        <button id="btnRefresh"
+                type="button"
+                onclick="syncAllSheets()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-lg shadow-cyan-500/20 transition active:scale-[0.98]">
+          <i id="refreshIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Refresh Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- CONNECTION STATUS BANNER -->
+    <div id="statusBanner" class="hidden rounded-2xl border p-4 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div id="bannerIconWrap" class="p-2 rounded-xl shrink-0 mt-0.5">
+            <i id="bannerIcon" data-lucide="info" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="bannerTitle" class="text-sm font-semibold">Status Koneksi Spreadsheet</h3>
+            <p id="bannerMessage" class="text-xs theme-text-secondary mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="syncAllSheets()" class="px-3 py-1.5 rounded-xl text-xs font-medium theme-elevated theme-text-primary border transition">
+            Coba Hubungkan Ulang
+          </button>
+          <button type="button" onclick="document.getElementById('statusBanner').classList.add('hidden')" class="p-1.5 rounded-lg theme-text-muted hover:opacity-80 transition" title="Tutup pesan">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusPageAktif" class="space-y-6"></div>
+    <div id="statusPageAkhir" class="hidden space-y-6"></div>
+    <div id="statusPageAll" class="hidden space-y-6"></div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: KARTU SKOR UTAMA DARI SHEET "STATUS AKTIF"                -->
+    <!-- =================================================================== -->
+    <section id="sectionScorecards" aria-label="Ringkasan Skor Status Aktif" class="space-y-4 scroll-mt-28">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-6 rounded-full bg-gradient-to-b from-cyan-400 to-indigo-500"></span>
+          <h2 class="text-base sm:text-lg font-bold theme-text-primary">Kartu Skor Pelayanan Aktif</h2>
+        </div>
+        <div id="activeFilterPill" class="hidden items-center gap-2 text-xs bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 px-3 py-1.5 rounded-xl">
+          <span>Filter Tahapan Aktif: <strong id="activeFilterLabel" class="theme-text-primary"></strong></span>
+          <button type="button" onclick="clearAktifStageFilter()" class="underline ml-1 font-medium">Reset</button>
+        </div>
+      </div>
+
+      <!-- Top Summary + Compact Pie Chart + Stage Breakdown Side-by-Side -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Total Order Aktif -->
+        <div onclick="clearAktifStageFilter()"
+             class="lg:col-span-3 scorecard-hover cursor-pointer rounded-2xl theme-card border hover:border-cyan-500/50 p-4 sm:p-5 relative overflow-hidden group flex flex-col justify-between">
+          <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-cyan-500/10 blur-2xl group-hover:bg-cyan-500/20 transition"></div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Total Order Aktif</p>
+              <p id="kpiTotalOrderAktif" class="text-3xl sm:text-4xl font-extrabold theme-text-primary mt-2 tracking-tight font-mono">0</p>
+              <p class="text-xs text-cyan-600 dark:text-cyan-400 mt-2 flex items-center gap-1.5">
+                <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Order sedang dalam proses</span>
+              </p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 shrink-0">
+              <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs theme-text-muted">
+            <span>Rata-rata durasi berjalan</span>
+            <span class="font-mono font-semibold theme-text-primary"><span id="kpiAvgDurasiAktif">0</span> hari</span>
+          </div>
+        </div>
+
+        <!-- Compact Pie Chart Distribusi Order -->
+        <div class="lg:col-span-4 theme-card border rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold theme-text-primary">Distribusi Order per Status Pelayanan</h3>
+              <p class="text-[11px] theme-text-muted">Komposisi tahapan aktif</p>
+            </div>
+            <span class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shrink-0">
+              <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div class="h-44 sm:h-48 relative flex items-center justify-center my-auto">
+            <canvas id="chartAktifStatus"></canvas>
+          </div>
+        </div>
+
+        <!-- Rincian Status Pelayanan Aktif -->
+        <div class="lg:col-span-5 theme-card border rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <p class="text-xs font-semibold uppercase tracking-wider theme-text-muted flex items-center gap-1.5">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0"></i>
+              <span>Rincian Status Pelayanan Aktif (Klik kartu tahapan untuk filter otomatis)</span>
+            </p>
+          </div>
+          <div id="stageScorecardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-auto">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: NAVIGASI 3 TAB SESUAI 3 SHEET SPREADSHEET                -->
+    <!-- =================================================================== -->
+    <section id="sectionStatusTabs" class="space-y-5 scroll-mt-28">
+      <!-- Tab Navigation Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 theme-card p-2 rounded-2xl border">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto" role="tablist">
+          <button id="tabBtn-aktif"
+                  type="button"
+                  onclick="switchTab('aktif')"
+                  role="tab"
+                  aria-selected="true"
+                  class="tab-btn flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-cyan-600 dark:text-cyan-300 border border-cyan-500/40 shadow-sm">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
+            <span>Status Aktif</span>
+            <span id="badgeCountAktif" class="px-2 py-0.5 text-[11px] rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-200 font-mono">0</span>
+          </button>
+
+          <button id="tabBtn-all"
+                  type="button"
+                  onclick="switchTab('all')"
+                  role="tab"
+                  aria-selected="false"
+                  class="tab-btn flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition theme-text-muted border border-transparent">
+            <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+            <span>Status All</span>
+            <span id="badgeCountAll" class="px-2 py-0.5 text-[11px] rounded-full theme-elevated theme-text-secondary font-mono">0</span>
+          </button>
+
+          <button id="tabBtn-akhir"
+                  type="button"
+                  onclick="switchTab('akhir')"
+                  role="tab"
+                  aria-selected="false"
+                  class="tab-btn flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition theme-text-muted border border-transparent">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+            <span>Status Akhir</span>
+            <span id="badgeCountAkhir" class="px-2 py-0.5 text-[11px] rounded-full theme-elevated theme-text-secondary font-mono">0</span>
+          </button>
+
+        </div>
+
+        <div class="px-3 py-1 text-xs theme-text-muted flex items-center justify-between sm:justify-end gap-3">
+          <span>Sheet Aktif: <strong id="currentSheetName" class="theme-text-primary font-mono">Status Aktif</strong></span>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB PANEL 1: STATUS AKTIF                                         -->
+      <!-- ================================================================= -->
+      <div id="panel-aktif" class="tab-panel space-y-5">
+        <div class="theme-card border rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b theme-card">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="text-base font-bold theme-text-primary">Daftar Order Pelayanan Aktif</h3>
+                <p class="text-xs theme-text-muted">Menampilkan <span id="aktifShowingCount" class="text-cyan-600 dark:text-cyan-400 font-semibold">0</span> dari <span id="aktifTotalCount" class="theme-text-primary font-semibold">0</span> data</p>
+              </div>
+              <button type="button" onclick="resetFiltersAktif()" class="self-start lg:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium theme-elevated theme-text-secondary border transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Filter</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div class="relative sm:col-span-2">
+                <i data-lucide="search" class="w-4 h-4 theme-text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text"
+                       id="searchAktif"
+                       oninput="applyFiltersAktif()"
+                       placeholder="Cari Nomor Order, Pemilik UTTP, atau Nomor SKHP..."
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-cyan-500 transition" />
+              </div>
+
+              <div>
+                <select id="filterAktifPenera"
+                        onchange="applyFiltersAktif()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-cyan-500 transition">
+                  <option value="">Semua Nama Penera</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="sortAktifWaktuMulai"
+                        onchange="applyFiltersAktif()"
+                        aria-label="Urutkan Status Aktif berdasarkan Waktu Mulai"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-cyan-500 transition">
+                  <option value="auto">Otomatis: Status Terakhir Diupdate</option>
+                  <option value="desc">Waktu Mulai: Terbaru</option>
+                  <option value="asc">Waktu Mulai: Terlama</option>
+                </select>
+              </div>
+              <div>
+                <select id="filterAktifBulan"
+                        onchange="applyFiltersAktif()"
+                        aria-label="Filter Status Aktif berdasarkan Bulan Waktu Mulai"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-cyan-500 transition">
+                  <option value="">Semua Bulan</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="filterAktifStatus"
+                        onchange="applyFiltersAktif()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-cyan-500 transition">
+                  <option value="">Semua Status Pelayanan</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="theme-elevated border-b text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nomor Order</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Pemilik UTTP</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nama Penera</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Status Pelayanan</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Waktu Mulai</th>
+                  <th class="py-3.5 px-2 w-[6ch] max-w-[6ch] text-center leading-tight">Jumlah SKHP (Lembar)</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nomor SKHP</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Tanggal SKHP</th>
+                  <th class="py-3.5 px-2 w-[6ch] max-w-[6ch] text-center leading-tight">Durasi (hari)</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAktif" class="divide-y divide-slate-800/80 text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="paginationAktif" class="px-4 py-3.5 border-t theme-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs theme-text-muted"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB PANEL 2: STATUS ALL                                           -->
+      <!-- ================================================================= -->
+      <div id="panel-all" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="theme-card border rounded-2xl p-4">
+            <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Total Log Aktivitas</p>
+            <p id="kpiAllTotalLog" class="text-2xl font-extrabold theme-text-primary mt-1.5 font-mono">0</p>
+          </div>
+          <div class="theme-card border rounded-2xl p-4">
+            <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Nomor Order Unik</p>
+            <p id="kpiAllUniqueOrder" class="text-2xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1.5 font-mono">0</p>
+          </div>
+          <div class="theme-card border rounded-2xl p-4">
+            <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Petugas / Penera Terlibat</p>
+            <p id="kpiAllUniqueStaff" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1.5 font-mono">0</p>
+          </div>
+        </div>
+
+        <div class="theme-card border rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="text-base font-bold theme-text-primary">Riwayat Tahapan Pelayanan (Status All)</h3>
+                <p class="text-xs theme-text-muted">Menampilkan <span id="allShowingCount" class="text-indigo-600 dark:text-indigo-400 font-semibold">0</span> dari <span id="allTotalCount" class="theme-text-primary font-semibold">0</span> log</p>
+              </div>
+              <button type="button" onclick="resetFiltersAll()" class="self-start lg:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium theme-elevated theme-text-secondary border transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Filter</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 theme-text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text"
+                       id="searchAll"
+                       oninput="applyFiltersAll()"
+                       placeholder="Cari Order, Pemilik, No. SKHP..."
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition" />
+              </div>
+
+              <div>
+                <select id="filterAllStatus"
+                        onchange="applyFiltersAll()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition">
+                  <option value="">Semua Status Pelayanan</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="filterAllPenera"
+                        onchange="applyFiltersAll()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition">
+                  <option value="">Semua Nama Penera</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="filterAllPetugas"
+                        onchange="applyFiltersAll()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition">
+                  <option value="">Semua Nama Petugas</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="sortAllWaktuInput"
+                        onchange="applyFiltersAll()"
+                        aria-label="Urutkan Status All berdasarkan Waktu Input"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition">
+                  <option value="desc">Waktu Input: Terbaru</option>
+                  <option value="asc">Waktu Input: Terlama</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="theme-elevated border-b text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nomor Order</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Pemilik</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Status Terakhir</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Waktu Selesai</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nama Petugas</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAll" class="divide-y divide-slate-800/80 text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="paginationAll" class="px-4 py-3.5 border-t theme-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs theme-text-muted"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB PANEL 3: STATUS AKHIR                                         -->
+      <!-- ================================================================= -->
+      <div id="panel-akhir" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="space-y-4">
+            <div class="theme-card border rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Status Selesai</p>
+                  <p id="kpiAkhirSelesai" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1.5">0</p>
+                  <p class="text-xs theme-text-muted mt-1.5">Order tuntas &amp; telah diambil/selesai</p>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                  <i data-lucide="badge-check" class="w-6 h-6"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="theme-card border rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Siap Ambil / Pengiriman</p>
+                  <p id="kpiAkhirPengiriman" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1.5">0</p>
+                  <p class="text-xs theme-text-muted mt-1.5">Pengiriman/ Pengambilan SKHP</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400">
+                  <i data-lucide="send" class="w-6 h-6"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="theme-card border rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Total Lembar SKHP Akhir</p>
+                  <div class="flex items-baseline gap-2 mt-1.5">
+                    <p id="kpiAkhirLembar" class="text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">0</p>
+                    <span class="text-xs theme-text-muted">Lembar</span>
+                  </div>
+                  <p class="text-xs theme-text-muted mt-1.5">Akumulasi SKHP terbit di Status Akhir</p>
+                </div>
+                <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400">
+                  <i data-lucide="award" class="w-6 h-6"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 theme-card border rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold theme-text-primary">Capaian Penyelesaian SKHP per Nama Penera</h3>
+                <p class="text-xs theme-text-muted">Perbandingan jumlah order akhir &amp; total lembar SKHP yang diterbitkan</p>
+              </div>
+              <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="chartAkhirPenera"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-card border rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="text-base font-bold theme-text-primary">Rekapitulasi Status Akhir Pelayanan</h3>
+                <p class="text-xs theme-text-muted">Menampilkan <span id="akhirShowingCount" class="text-emerald-600 dark:text-emerald-400 font-semibold">0</span> dari <span id="akhirTotalCount" class="theme-text-primary font-semibold">0</span> data akhir</p>
+              </div>
+              <button type="button" onclick="resetFiltersAkhir()" class="self-start lg:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium theme-elevated theme-text-secondary border transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Filter</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              <div class="relative sm:col-span-2">
+                <i data-lucide="search" class="w-4 h-4 theme-text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text"
+                       id="searchAkhir"
+                       oninput="applyFiltersAkhir()"
+                       placeholder="Cari No. Order atau Pemilik..."
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+
+              <div>
+                <select id="filterAkhirPenera"
+                        onchange="applyFiltersAkhir()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                  <option value="">Semua Nama Penera</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="sortAkhirTanggalPeneraan"
+                        onchange="applyFiltersAkhir()"
+                        aria-label="Urutkan Status Akhir berdasarkan Tanggal Peneraan"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                  <option value="desc">Tanggal Peneraan: Terbaru</option>
+                  <option value="asc">Tanggal Peneraan: Terlama</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="filterAkhirTahun"
+                        onchange="applyFiltersAkhir()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                  <option value="">Semua Tahun</option>
+                </select>
+              </div>
+
+              <div>
+                <select id="filterAkhirBulan"
+                        onchange="applyFiltersAkhir()"
+                        class="w-full px-3.5 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                  <option value="">Semua Bulan</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[1050px] text-left border-collapse">
+              <thead>
+                <tr class="theme-elevated border-b text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+                  <th class="py-3.5 px-5 whitespace-nowrap text-center">No. Order</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Pemilik</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nama Penera</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Tanggal Peneraan</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">File SKHP</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Status SKHP</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Waktu Selesai</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAkhir" class="divide-y divide-slate-800/80 text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="paginationAkhir" class="px-4 py-3.5 border-t theme-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs theme-text-muted"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: TAMPILAN LANGSUNG TABEL STATUS AKHIR & STATUS ALL       -->
+    <!-- =================================================================== -->
+    <section aria-label="Tabel Status Akhir dan Status All" class="space-y-6 pt-2">
+      <!-- Kartu Skor Total Pelayanan di Status Akhir -->
+      <div id="sectionScorecardAkhir" class="space-y-4 scroll-mt-28">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-6 rounded-full bg-gradient-to-b from-emerald-400 to-teal-500"></span>
+            <h2 class="text-base sm:text-lg font-bold theme-text-primary">Kartu Skor Total Pelayanan Status Akhir</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterScorecardAkhirTahun"
+                    onchange="updateScorecardAkhir()"
+                    class="px-3 py-1.5 rounded-xl theme-card border text-xs font-medium theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+              <option value="">Semua Tahun</option>
+            </select>
+
+            <select id="filterScorecardAkhirBulan"
+                    onchange="updateScorecardAkhir()"
+                    class="px-3 py-1.5 rounded-xl theme-card border text-xs font-medium theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+              <option value="">Semua Bulan</option>
+            </select>
+
+            <button type="button"
+                    onclick="resetScorecardAkhirFilters()"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium theme-elevated theme-text-secondary border transition hover:border-emerald-500/40"
+                    title="Reset Filter Kartu Skor">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="scorecard-hover rounded-2xl theme-card border hover:border-emerald-500/50 p-4 sm:p-5 relative overflow-hidden group flex items-center justify-between gap-4">
+            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/10 blur-2xl group-hover:bg-emerald-500/20 transition"></div>
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Total Pelayanan (Nomor Order)</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <p id="directKpiAkhirTotalOrder" class="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight font-mono">0</p>
+                <span class="text-xs font-medium theme-text-muted">Item / Order</span>
+              </div>
+              <p class="text-xs theme-text-muted mt-2 flex items-center gap-1.5">
+                <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                <span>Akumulasi Nomor Order pada Status Akhir</span>
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <i data-lucide="package-check" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="scorecard-hover rounded-2xl theme-card border hover:border-cyan-500/50 p-4 sm:p-5 relative overflow-hidden group flex items-center justify-between gap-4">
+            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-cyan-500/10 blur-2xl group-hover:bg-cyan-500/20 transition"></div>
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider theme-text-muted">Total Jumlah SKHP</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <p id="directKpiAkhirTotalSkhp" class="text-3xl sm:text-4xl font-extrabold text-cyan-600 dark:text-cyan-400 tracking-tight font-mono">0</p>
+                <span class="text-xs font-medium theme-text-muted">Lembar SKHP</span>
+              </div>
+              <p class="text-xs theme-text-muted mt-2 flex items-center gap-1.5">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-cyan-500 shrink-0"></i>
+                <span>Total SKHP terbit di Status Akhir</span>
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 shrink-0">
+              <i data-lucide="files" class="w-6 h-6"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Status Akhir -->
+      <div id="directTableAkhirSection" class="space-y-4 scroll-mt-28">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-6 rounded-full bg-gradient-to-b from-emerald-400 to-cyan-500"></span>
+            <h2 class="text-base sm:text-lg font-bold theme-text-primary">Tabel Status Akhir</h2>
+          </div>
+          <button type="button" onclick="resetDirectAkhirFilters()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium theme-card theme-text-secondary border transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Filter Status Akhir</span>
+          </button>
+        </div>
+
+        <div class="theme-card border rounded-2xl overflow-hidden">
+          <div id="directAkhirFilterBar" class="p-4 sm:p-5 border-b flex flex-col md:flex-row md:items-center justify-between gap-3 scroll-mt-28">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold theme-text-primary">Data Detail Sheet Status Akhir</h3>
+              <p class="text-xs theme-text-muted">Menampilkan <span id="directAkhirShowingCount" class="text-emerald-600 dark:text-emerald-400 font-semibold">0</span> dari <span id="directAkhirTotalCount" class="theme-text-primary font-semibold">0</span> data</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto flex-wrap">
+              <div class="relative min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 theme-text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text"
+                       id="searchDirectAkhir"
+                       oninput="applyDirectAkhirFilters()"
+                       placeholder="Cari No. Order, Pemilik, Penera..."
+                       class="w-full pl-9 pr-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+
+              <select id="sortDirectAkhirTanggalPeneraan"
+                      onchange="applyDirectAkhirFilters()"
+                      aria-label="Urutkan tabel Status Akhir berdasarkan Tanggal Peneraan"
+                      class="px-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                <option value="desc">Tanggal Peneraan: Terbaru</option>
+                <option value="asc">Tanggal Peneraan: Terlama</option>
+              </select>
+
+              <select id="filterDirectAkhirTahun"
+                      onchange="applyDirectAkhirFilters()"
+                      class="px-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                <option value="">Semua Tahun</option>
+              </select>
+
+              <select id="filterDirectAkhirBulan"
+                      onchange="applyDirectAkhirFilters()"
+                      class="px-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                <option value="">Semua Bulan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="theme-elevated border-b text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">No. Order</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Pemilik</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nama Penera</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Tanggal Peneraan</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">File SKHP</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Status SKHP</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Waktu Selesai</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyDirectAkhir" class="divide-y divide-slate-800/80 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Status All -->
+      <div id="directTableAllSection" class="space-y-4 scroll-mt-28">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-6 rounded-full bg-gradient-to-b from-indigo-400 to-purple-500"></span>
+            <h2 class="text-base sm:text-lg font-bold theme-text-primary">Tabel Status All</h2>
+          </div>
+          <button type="button" onclick="resetDirectAllFilters()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium theme-card theme-text-secondary border transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Filter Status All</span>
+          </button>
+        </div>
+
+        <div class="theme-card border rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold theme-text-primary">Data Detail Sheet Status All</h3>
+              <p class="text-xs theme-text-muted">Menampilkan <span id="directAllShowingCount" class="text-indigo-600 dark:text-indigo-400 font-semibold">0</span> dari <span id="directAllTotalCount" class="theme-text-primary font-semibold">0</span> log</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+              <div class="relative min-w-[220px]">
+                <i data-lucide="search" class="w-4 h-4 theme-text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text"
+                       id="searchDirectAll"
+                       oninput="applyDirectAllFilters()"
+                       placeholder="Cari No. Order, Pemilik, Petugas..."
+                       class="w-full pl-9 pr-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition" />
+              </div>
+
+              <select id="filterDirectAllStatus"
+                      onchange="applyDirectAllFilters()"
+                      class="px-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition">
+                <option value="">Semua Status Pelayanan</option>
+              </select>
+
+              <select id="sortDirectAllWaktuInput"
+                      onchange="applyDirectAllFilters()"
+                      aria-label="Urutkan tabel Status All berdasarkan Waktu Input"
+                      class="px-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-indigo-500 transition">
+                <option value="desc">Waktu Input: Terbaru</option>
+                <option value="asc">Waktu Input: Terlama</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="theme-elevated border-b text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Waktu Selesai</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nomor Order</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Pemilik</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Status Terakhir</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-center">Nama Petugas</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyDirectAll" class="divide-y divide-slate-800/80 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN BARU: REKAP AKTIVITAS KERJA DARI SPREADSHEET KEDUA -->
+    <section id="externalActivityPage" class="hidden space-y-5" aria-label="Rekap Aktivitas Kerja">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold theme-text-primary">Rekap Aktivitas Kerja</h1>
+          <p class="text-sm theme-text-muted mt-1">Data dari spreadsheet aktivitas kerja, ditampilkan dalam tabel dashboard.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeExternalActivityPage()" class="px-4 py-2 rounded-xl border theme-card text-sm font-semibold theme-text-secondary hover:opacity-80">Kembali ke Dashboard</button>
+          <button type="button" onclick="loadExternalActivityData()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold"><i data-lucide="refresh-cw" class="w-4 h-4 inline mr-1"></i> Muat Ulang</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="theme-card border rounded-2xl p-4"><p class="text-xs theme-text-muted">Total Baris</p><p id="extTotalRows" class="text-2xl font-extrabold theme-text-primary mt-1">—</p></div>
+        <div class="theme-card border rounded-2xl p-4"><p class="text-xs theme-text-muted">Jumlah Kolom</p><p id="extTotalCols" class="text-2xl font-extrabold theme-text-primary mt-1">—</p></div>
+        <div class="theme-card border rounded-2xl p-4"><p class="text-xs theme-text-muted">Hasil Pencarian</p><p id="extFilteredRows" class="text-2xl font-extrabold theme-text-primary mt-1">—</p></div>
+      </div>
+      <div class="theme-card border rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+        <input id="extSearch" type="search" oninput="renderExternalActivityTable()" placeholder="Cari data di seluruh kolom..." class="w-full sm:flex-1 rounded-xl px-4 py-3 theme-input border text-sm" />
+        <select id="extPageSize" onchange="changeExternalPageSize()" class="rounded-xl px-4 py-3 theme-input border text-sm"><option value="20">20 baris</option><option value="50">50 baris</option><option value="100">100 baris</option></select>
+      </div>
+      <div id="extLoadMessage" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm theme-text-secondary"></div>
+      <div class="theme-card border rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead id="extTableHead" class="theme-elevated theme-text-muted text-xs uppercase"></thead><tbody id="extTableBody" class="divide-y theme-text-secondary"></tbody></table></div>
+        <div class="p-4 border-t flex flex-wrap items-center justify-between gap-3 text-xs theme-text-muted"><span id="extPageInfo">Belum ada data</span><div class="flex gap-2"><button type="button" onclick="changeExternalPage(-1)" class="px-3 py-2 rounded-lg border theme-card">Sebelumnya</button><button type="button" onclick="changeExternalPage(1)" class="px-3 py-2 rounded-lg border theme-card">Berikutnya</button></div></div>
+      </div>
+      <p class="text-xs theme-text-muted">Sumber: Google Sheets <span class="font-mono">1Xisp7KH0kPS0E6srtpCkY66zrKAa0tyPBHzhimpkGL0</span>. Pastikan akses umum diatur menjadi “Siapa saja yang memiliki link — Pelihat”.</p>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-4 pb-8 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-xs theme-text-muted">
+      <p>Dashboard Monitoring Status Pelayanan Kemetrologian &bull; Terintegrasi Google Sheets &amp; Apps Script</p>
+      <p id="dataSourceFooter" class="font-mono">ID Sheet: 1szsYQ3YYsUP7iF3HNHO_373RPNZVlOwRMl6Q8XXzYwc</p>
+    </footer>
+  </main>
+  </div>
+
+  <!-- MODAL TRACKING SKHP -->
+  <div id="trackingSkhpModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="trackingSkhpTitle" onclick="if(event.target===this) closeTrackingSkhpModal()">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl theme-card border shadow-2xl">
+      <div class="flex items-start justify-between gap-3 p-5 border-b theme-border">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-500 border border-cyan-500/30 flex items-center justify-center"><i data-lucide="search-check" class="w-5 h-5"></i></div>
+          <div><h3 id="trackingSkhpTitle" class="text-base font-bold theme-text-primary">Tracking SKHP</h3><p class="text-xs theme-text-muted mt-0.5">Cari berdasarkan nama perusahaan atau nomor order.</p></div>
+        </div>
+        <button type="button" onclick="closeTrackingSkhpModal()" class="p-2 rounded-lg theme-elevated theme-text-muted border" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <label for="trackingSkhpQuery" class="block text-xs font-semibold theme-text-secondary">Nama Perusahaan / Nomor Order</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="trackingSkhpQuery" type="search" autocomplete="off" oninput="searchTrackingSkhp()" onkeydown="if(event.key==='Escape') closeTrackingSkhpModal()" placeholder="Contoh: PT Maju Jaya atau ORD-2026-001" class="flex-1 min-w-0 rounded-xl px-4 py-3 theme-input border text-sm theme-text-primary focus:outline-none focus:border-cyan-500" />
+          <button type="button" onclick="searchTrackingSkhp()" class="px-4 py-3 rounded-xl text-sm font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition"><i data-lucide="search" class="w-4 h-4 inline mr-1"></i>Cari</button>
+        </div>
+        <p class="text-[11px] theme-text-muted">Hasil pencarian menampilkan pembaruan status terbaru berdasarkan riwayat Status All, dilengkapi data SKHP jika tersedia.</p>
+        <div id="trackingSkhpResults" class="space-y-3" aria-live="polite"><div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan nama perusahaan atau nomor order untuk memulai pencarian.</div></div>
+      </div>
+      <div class="px-5 py-3 border-t theme-border flex justify-end"><button type="button" onclick="closeTrackingSkhpModal()" class="px-4 py-2 rounded-xl text-xs font-semibold theme-elevated border theme-text-secondary">Tutup</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL PASSWORD INPUT DATA BARU -->
+  <div id="inputPasswordModal"
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="inputPasswordTitle">
+    <div class="w-full max-w-sm rounded-2xl theme-card border p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="inputPasswordTitle" class="text-sm font-bold theme-text-primary">Akses Input Aktivitas</h3>
+            <p id="inputPasswordDescription" class="text-[11px] theme-text-muted">Masukkan password untuk membuka form</p>
+          </div>
+        </div>
+        <button type="button"
+                onclick="closeInputPasswordModal()"
+                class="p-1.5 rounded-lg theme-elevated theme-text-muted border"
+                title="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="inputPasswordForm" onsubmit="verifyInputPassword(event)" class="space-y-3">
+        <div>
+          <label for="inputFormPassword" class="block text-xs font-medium theme-text-secondary mb-1.5">Password</label>
+          <div class="relative">
+            <input type="password"
+                   id="inputFormPassword"
+                   autocomplete="current-password"
+                   placeholder="Masukkan password..."
+                   class="w-full pl-3.5 pr-10 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition" />
+            <button type="button"
+                    id="btnToggleInputPassword"
+                    onclick="toggleInputPasswordVisibility()"
+                    title="Lihat / Sembunyikan Password"
+                    aria-label="Lihat atau sembunyikan password"
+                    class="absolute inset-y-0 right-0 px-3 flex items-center theme-text-muted hover:text-emerald-500 transition">
+              <i id="toggleInputPasswordIcon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="inputPasswordError" class="hidden text-xs text-rose-500 mt-1.5 font-medium">Password salah. Silakan coba lagi.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button"
+                  onclick="closeInputPasswordModal()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-medium theme-elevated theme-text-secondary border transition">
+            Batal
+          </button>
+          <button type="submit"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span id="inputPasswordSubmitText">Buka Form</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SPREADSHEET_ID = '1szsYQ3YYsUP7iF3HNHO_373RPNZVlOwRMl6Q8XXzYwc';
+    const EXTERNAL_ACTIVITY_SHEET_ID = '1Xisp7KH0kPS0E6srtpCkY66zrKAa0tyPBHzhimpkGL0';
+    const externalActivityState = { headers: [], rows: [], page: 1, pageSize: 20, loaded: false, loading: false };
+    const INPUT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeIoO7dhuVfVHxyOa2cFSANW4OBcb8rPVt4NKaSs7q3XaNtJQ/viewform';
+    const EXTERNAL_ACTIVITY_URL = 'https://script.google.com/macros/s/AKfycbyJnEa_MyVdml6GimIglmYYPD747o4ISsOLN4BpMGMloZWmFgGIPxTpiCAGmYrgSPzY/exec';
+    let passwordModalPurpose = 'input';
+    const INPUT_FORM_PASSWORD = 'uml72';
+    const SHEET_NAMES = {
+      aktif: 'Status Aktif',
+      all: 'Status All',
+      akhir: 'Status Akhir'
+    };
+
+    const ORDERED_STAGES = [
+      'Penerbitan SPT Peneraan',
+      'Proses Peneraan',
+      'Penomoran SKHP',
+      'Pencetakkan SKHP',
+      'Penandatanganan SKHP',
+      'Pengarsipan SKHP',
+      'Pengiriman/ Pengambilan SKHP',
+      'Selesai'
+    ];
+
+    const MONTH_NAMES = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    const FALLBACK_DATA = {
+      aktif: [
+        {
+          nomorOrder: 'ORD-2026-001',
+          pemilikUttp: 'PT Sinar Jaya Industri',
+          namaPenera: 'Budi Santoso, S.T.',
+          statusPelayanan: 'Proses Peneraan',
+          waktuMulai: '01/12/2026 08:30',
+          jumlahSkhp: 4,
+          nomorSkhp: 'SKHP/001/XII/2026',
+          tanggalSkhp: '02/12/2026',
+          durasi: 2
+        },
+        {
+          nomorOrder: 'ORD-2026-002',
+          pemilikUttp: 'SPBU 34.157.02 Tigaraksa',
+          namaPenera: 'Siti Aminah, S.Si.',
+          statusPelayanan: 'Penandatanganan SKHP',
+          waktuMulai: '29/11/2026 09:15',
+          jumlahSkhp: 6,
+          nomorSkhp: 'SKHP/002/XII/2026',
+          tanggalSkhp: '02/12/2026',
+          durasi: 4
+        },
+        {
+          nomorOrder: 'ORD-2026-003',
+          pemilikUttp: 'CV Mitra Timbang Nusantara',
+          namaPenera: 'Ahmad Fauzi, A.Md.',
+          statusPelayanan: 'Penerbitan SPT Peneraan',
+          waktuMulai: '02/12/2026 10:00',
+          jumlahSkhp: 2,
+          nomorSkhp: '-',
+          tanggalSkhp: '-',
+          durasi: 1
+        },
+        {
+          nomorOrder: 'ORD-2026-004',
+          pemilikUttp: 'PT Baja Perkasa Tangerang',
+          namaPenera: 'Budi Santoso, S.T.',
+          statusPelayanan: 'Penomoran SKHP',
+          waktuMulai: '28/11/2026 13:20',
+          jumlahSkhp: 3,
+          nomorSkhp: 'SKHP/004/XII/2026',
+          tanggalSkhp: '01/12/2026',
+          durasi: 5
+        }
+      ],
+      all: [
+        {
+          nomorOrder: 'ORD-2026-001',
+          pemilik: 'PT Sinar Jaya Industri',
+          statusPelayanan: 'Penerbitan SPT Peneraan',
+          waktuInput: '01/12/2026 08:30',
+          namaPetugas: 'Rina Marlina',
+          namaPenera: 'Budi Santoso, S.T.',
+          nomorSkhp: 'SKHP/001/XII/2026'
+        },
+        {
+          nomorOrder: 'ORD-2026-001',
+          pemilik: 'PT Sinar Jaya Industri',
+          statusPelayanan: 'Proses Peneraan',
+          waktuInput: '02/12/2026 09:00',
+          namaPetugas: 'Budi Santoso, S.T.',
+          namaPenera: 'Budi Santoso, S.T.',
+          nomorSkhp: 'SKHP/001/XII/2026'
+        },
+        {
+          nomorOrder: 'ORD-2026-002',
+          pemilik: 'SPBU 34.157.02 Tigaraksa',
+          statusPelayanan: 'Penandatanganan SKHP',
+          waktuInput: '02/12/2026 14:10',
+          namaPetugas: 'Siti Aminah, S.Si.',
+          namaPenera: 'Siti Aminah, S.Si.',
+          nomorSkhp: 'SKHP/002/XII/2026'
+        },
+        {
+          nomorOrder: 'ORD-2026-003',
+          pemilik: 'CV Mitra Timbang Nusantara',
+          statusPelayanan: 'Penerbitan SPT Peneraan',
+          waktuInput: '02/12/2026 10:00',
+          namaPetugas: 'Rina Marlina',
+          namaPenera: 'Ahmad Fauzi, A.Md.',
+          nomorSkhp: '-'
+        }
+      ],
+      akhir: [
+        {
+          noOrder: 'ORD-2026-098',
+          pemilik: 'PT Cahaya Logam Abadi',
+          namaPenera: 'Budi Santoso, S.T.',
+          tanggalPeneraan: '25/11/2026',
+          fileSkhp: 'SKHP-098.pdf',
+          statusSkhp: 'Selesai',
+          waktuSelesai: '27/11/2026 15:00',
+          jumlahSkhp: 5
+        },
+        {
+          noOrder: 'ORD-2026-099',
+          pemilik: 'SPBU 34.158.11 Cikupa',
+          namaPenera: 'Siti Aminah, S.Si.',
+          tanggalPeneraan: '28/11/2026',
+          fileSkhp: 'SKHP-099.pdf',
+          statusSkhp: 'Pengiriman/ Pengambilan SKHP',
+          waktuSelesai: '01/12/2026 11:20',
+          jumlahSkhp: 8
+        }
+      ]
+    };
+
+    const state = {
+      activeTab: 'aktif',
+      aktifStageFilter: '',
+      isSyncing: false,
+      autoRefreshIntervalMs: 600000,
+      autoRefreshTimer: null,
+      data: {
+        aktif: [],
+        all: [],
+        akhir: []
+      },
+      filtered: {
+        aktif: [],
+        all: [],
+        akhir: [],
+        directAkhir: [],
+        directAll: []
+      },
+      pagination: {
+        aktif: { page: 1, perPage: 15 },
+        all: { page: 1, perPage: 10 },
+        akhir: { page: 1, perPage: 10 }
+      },
+      charts: {
+        aktif: null,
+        all: null,
+        akhir: null
+      }
+    };
+
+    function openTrackingSkhpModal() {
+      toggleMobileSidebar(false);
+      const modal = document.getElementById('trackingSkhpModal');
+      const input = document.getElementById('trackingSkhpQuery');
+      const results = document.getElementById('trackingSkhpResults');
+      if (results) results.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan nama perusahaan atau nomor order untuk memulai pencarian.</div>';
+      if (input) input.value = '';
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      setTimeout(() => input?.focus(), 60);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeTrackingSkhpModal() {
+      const modal = document.getElementById('trackingSkhpModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function trackingSkhpLatestRecords() {
+      const byOrder = new Map();
+      const put = (order, record) => {
+        const key = normalizeKeyName(order);
+        if (!key || key === '-' || key === 'no order1') return;
+        const current = byOrder.get(key);
+        const stamp = parseDateParts(record.sortDate || '').timestamp || 0;
+        const oldStamp = current ? (parseDateParts(current.sortDate || '').timestamp || 0) : -1;
+        if (!current || stamp >= oldStamp) byOrder.set(key, { ...record, order, sortDate: record.sortDate || '' });
+        else {
+          // Lengkapi rekod terbaru dengan identitas/file dari sumber lain tanpa mengganti status terkini.
+          if ((!current.fileSkhp || current.fileSkhp === '-') && record.fileSkhp) current.fileSkhp = record.fileSkhp;
+          if ((!current.company || current.company === '-') && record.company) current.company = record.company;
+          if ((!current.nomorSkhp || current.nomorSkhp === '-') && record.nomorSkhp) current.nomorSkhp = record.nomorSkhp;
+        }
+      };
+      (state.data.all || []).forEach(r => put(r.nomorOrder, { company:r.pemilik, status:r.statusPelayanan, sortDate:r.waktuInput, waktu:r.waktuInput, penera:r.namaPenera, nomorSkhp:r.nomorSkhp, source:'Status All' }));
+      (state.data.aktif || []).forEach(r => put(r.nomorOrder, { company:r.pemilikUttp, status:r.statusPelayanan, sortDate:r.waktuMulai, waktu:r.waktuMulai, penera:r.namaPenera, nomorSkhp:r.nomorSkhp, source:'Status Aktif' }));
+      (state.data.akhir || []).forEach(r => put(r.noOrder, { company:r.pemilik, status:r.statusSkhp || 'Selesai', sortDate:r.waktuSelesai || r.tanggalPeneraan, waktu:r.waktuSelesai || r.tanggalPeneraan, penera:r.namaPenera, nomorSkhp:'-', fileSkhp:r.fileSkhp, source:'Status Akhir' }));
+      // Prioritaskan waktu update terbaru untuk tiap nomor order.
+      return [...byOrder.values()].sort((a,b) => (parseDateParts(b.sortDate).timestamp || 0) - (parseDateParts(a.sortDate).timestamp || 0));
+    }
+
+    function trackingSkhpFileHtml(fileValue, order) {
+      const raw = String(fileValue || '').trim();
+      if (!raw || raw === '-') return '<span class="text-xs theme-text-muted">Belum tersedia</span>';
+      const match = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      let url = '';
+      if (match && match[1]) url = `https://drive.google.com/file/d/${match[1]}/view`;
+      else if (/^https?:\/\//i.test(raw)) url = raw;
+      if (!url) return `<span class="text-xs theme-text-muted" title="Nama file tercatat, tetapi tautan file tidak tersedia">File tercatat: ${escapeHtml(raw)} (tautan belum tersedia)</span>`;
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition"><i data-lucide="file-pdf" class="w-4 h-4"></i>Buka File SKHP</a>`;
+    }
+
+    function searchTrackingSkhp() {
+      const input = document.getElementById('trackingSkhpQuery');
+      const container = document.getElementById('trackingSkhpResults');
+      if (!container) return;
+      const q = normalizeKeyName(input?.value || '');
+      if (!q) {
+        container.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan nama perusahaan atau nomor order terlebih dahulu.</div>';
+        return;
+      }
+      const matches = trackingSkhpLatestRecords().filter(r => normalizeKeyName([r.order,r.company].join(' ')).includes(q));
+      if (!matches.length) {
+        container.innerHTML = '<div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center"><i data-lucide="search-x" class="w-6 h-6 mx-auto text-amber-500 mb-2"></i><p class="text-sm font-semibold theme-text-primary">Data tidak ditemukan</p><p class="text-xs theme-text-muted mt-1">Periksa kembali nama perusahaan atau nomor order.</p></div>';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+      }
+      container.innerHTML = `<p class="text-xs theme-text-muted">Ditemukan <strong class="theme-text-primary">${matches.length}</strong> order yang cocok.</p>` + matches.slice(0,15).map(r => `
+        <article class="rounded-xl border theme-card p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div class="min-w-0"><p class="text-[10px] uppercase tracking-wider theme-text-muted">Nomor Order</p><p class="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-300 break-all">${escapeHtml(r.order)}</p><p class="text-sm font-semibold theme-text-primary mt-1">${escapeHtml(r.company || '-')}</p></div>
+            <span class="self-start inline-flex px-2.5 py-1 rounded-lg text-[10px] font-semibold border bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/30">${escapeHtml(r.source || 'Riwayat Pelayanan')}</span>
+          </div>
+          <div class="rounded-lg theme-subtle p-3"><p class="text-[10px] uppercase tracking-wider theme-text-muted mb-1">Status Terakhir</p><div>${getStatusBadgeHtml(r.status || 'Belum ada status')}</div><p class="text-[11px] theme-text-muted mt-2">Pembaruan: ${escapeHtml(r.waktu || '-')}</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div><span class="theme-text-muted">Nama Penera</span><p class="theme-text-primary font-medium mt-0.5">${escapeHtml(r.penera || '-')}</p></div><div><span class="theme-text-muted">Nomor SKHP</span><p class="theme-text-primary font-medium mt-0.5">${escapeHtml(r.nomorSkhp || '-')}</p></div></div>
+          <div class="pt-2 border-t theme-border flex flex-wrap items-center justify-between gap-2"><span class="text-xs theme-text-muted">Dokumen SKHP</span>${trackingSkhpFileHtml(r.fileSkhp, r.order)}</div>
+        </article>`).join('');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function resetInputPasswordVisibility() {
+      const input = document.getElementById('inputFormPassword');
+      const icon = document.getElementById('toggleInputPasswordIcon');
+      if (input) input.type = 'password';
+      if (icon) icon.setAttribute('data-lucide', 'eye');
+    }
+
+    function toggleInputPasswordVisibility() {
+      const input = document.getElementById('inputFormPassword');
+      const icon = document.getElementById('toggleInputPasswordIcon');
+      if (!input) return;
+
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (icon) {
+        icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+      }
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    function openInputPasswordModal(purpose = 'input') {
+      toggleMobileSidebar(false);
+      passwordModalPurpose = purpose === 'rekap' ? 'rekap' : 'input';
+      resetInputPasswordVisibility();
+      const modal = document.getElementById('inputPasswordModal');
+      const input = document.getElementById('inputFormPassword');
+      const errEl = document.getElementById('inputPasswordError');
+      const title = document.getElementById('inputPasswordTitle');
+      const description = document.getElementById('inputPasswordDescription');
+      const submitText = document.getElementById('inputPasswordSubmitText');
+      const isRekap = passwordModalPurpose === 'rekap';
+      if (title) title.textContent = isRekap ? 'Akses Rekap Aktivitas Kerja' : 'Akses Input Aktivitas';
+      if (description) description.textContent = isRekap ? 'Masukkan password untuk membuka Rekap Aktivitas Kerja' : 'Masukkan password untuk membuka form Input Aktivitas';
+      if (submitText) submitText.textContent = isRekap ? 'Buka Rekap' : 'Buka Form';
+      if (errEl) errEl.classList.add('hidden');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeInputPasswordModal() {
+      resetInputPasswordVisibility();
+      const modal = document.getElementById('inputPasswordModal');
+      const input = document.getElementById('inputFormPassword');
+      const errEl = document.getElementById('inputPasswordError');
+      if (errEl) errEl.classList.add('hidden');
+      if (input) input.value = '';
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function verifyInputPassword(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('inputFormPassword');
+      const errEl = document.getElementById('inputPasswordError');
+      const entered = (input && input.value || '').trim();
+
+      if (entered === INPUT_FORM_PASSWORD) {
+        const destination = passwordModalPurpose === 'rekap' ? EXTERNAL_ACTIVITY_URL : INPUT_FORM_URL;
+        // Buka tab kosong langsung dari aksi submit agar tidak dianggap popup otomatis.
+        const targetWindow = window.open('about:blank', '_blank');
+        closeInputPasswordModal();
+        if (targetWindow) {
+          targetWindow.opener = null;
+          targetWindow.location.replace(destination);
+        } else {
+          // Fallback bila browser memblokir tab baru.
+          window.location.assign(destination);
+        }
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        if (input) {
+          input.select();
+          input.focus();
+        }
+      }
+    }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '-';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatJumlahSkhp(value) {
+      const jumlah = Number(String(value ?? '').trim());
+      return value === null || value === undefined || String(value).trim() === '' || !Number.isFinite(jumlah) || jumlah === 0
+        ? '-'
+        : value;
+    }
+
+    function parseDateParts(dateStr) {
+      if (!dateStr || dateStr === '-') return { year: '', month: '', timestamp: 0 };
+      const str = String(dateStr).trim();
+      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+      if (dmy) {
+        const day = parseInt(dmy[1], 10);
+        const month = parseInt(dmy[2], 10);
+        const year = parseInt(dmy[3], 10);
+        const hour = dmy[4] ? parseInt(dmy[4], 10) : 0;
+        const minute = dmy[5] ? parseInt(dmy[5], 10) : 0;
+        return {
+          year: String(year),
+          month: String(month).padStart(2, '0'),
+          timestamp: new Date(year, month - 1, day, hour, minute).getTime()
+        };
+      }
+      const ymd = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+      if (ymd) {
+        const year = parseInt(ymd[1], 10);
+        const month = parseInt(ymd[2], 10);
+        const day = parseInt(ymd[3], 10);
+        const hour = ymd[4] ? parseInt(ymd[4], 10) : 0;
+        const minute = ymd[5] ? parseInt(ymd[5], 10) : 0;
+        return {
+          year: String(year),
+          month: String(month).padStart(2, '0'),
+          timestamp: new Date(year, month - 1, day, hour, minute).getTime()
+        };
+      }
+      const parsed = Date.parse(str);
+      if (!isNaN(parsed)) {
+        const d = new Date(parsed);
+        return {
+          year: String(d.getFullYear()),
+          month: String(d.getMonth() + 1).padStart(2, '0'),
+          timestamp: parsed
+        };
+      }
+      return { year: '', month: '', timestamp: 0 };
+    }
+
+    function getStatusBadgeHtml(statusText, showIcon = true) {
+      const s = String(statusText || '-').trim();
+      const lower = s.toLowerCase();
+      let cls = 'bg-slate-500/15 text-slate-300 border-slate-500/30';
+      let icon = 'circle-dot';
+
+      if (lower.includes('selesai')) {
+        cls = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/40';
+        icon = 'check-circle-2';
+      } else if (lower.includes('penerbitan spt')) {
+        cls = 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/40';
+        icon = 'file-plus-2';
+      } else if (lower.includes('proses peneraan')) {
+        cls = 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/40';
+        icon = 'wrench';
+      } else if (lower.includes('penomoran skhp')) {
+        cls = 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/40';
+        icon = 'hash';
+      } else if (lower.includes('pencetakkan skhp') || lower.includes('pencetakan skhp')) {
+        cls = 'bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300 border-fuchsia-500/40';
+        icon = 'printer';
+      } else if (lower.includes('penandatanganan skhp')) {
+        cls = 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/40';
+        icon = 'pen-tool';
+      } else if (lower.includes('pengarsipan skhp')) {
+        cls = 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-500/40';
+        icon = 'archive';
+      } else if (lower.includes('pengiriman') || lower.includes('pengambilan')) {
+        cls = 'bg-orange-500/15 text-orange-600 dark:text-orange-300 border-orange-500/40';
+        icon = 'truck';
+      }
+
+      const iconHtml = showIcon ? `<i data-lucide="${icon}" class="w-3.5 h-3.5 shrink-0"></i>` : '';
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${iconHtml}<span>${escapeHtml(s)}</span></span>`;
+    }
+
+    function renderFileSkhpAction(fileVal, noOrder = '') {
+      const raw = String(fileVal || '').trim();
+      if (!raw || raw === '-') {
+        return '<span class="text-xs theme-text-muted">-</span>';
+      }
+
+      let openUrl = '';
+      const isHttp = /^https?:\/\//i.test(raw);
+      const driveMatch = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+
+      if (driveMatch && driveMatch[1]) {
+        const fileId = driveMatch[1];
+        openUrl = `https://drive.google.com/file/d/${fileId}/view`;
+      } else if (isHttp) {
+        openUrl = raw;
+      }
+
+      if (openUrl) {
+        return `
+          <div class="inline-flex items-center gap-1.5">
+            <a href="${escapeHtml(openUrl)}"
+               target="_blank"
+               rel="noopener noreferrer"
+               title="Buka File (${escapeHtml(raw)})"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+              <span>Buka</span>
+            </a>
+          </div>
+        `;
+      }
+
+      const safeFileName = escapeHtml(raw);
+      const safeOrder = escapeHtml(noOrder || 'SKHP');
+      return `
+        <div class="inline-flex items-center gap-1.5">
+          <button type="button"
+                  onclick="handleLocalSkhpFile('${safeFileName}', '${safeOrder}', 'open')"
+                  title="Buka ${safeFileName}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+            <span>Buka</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function handleLocalSkhpFile(fileName, noOrder, mode) {
+      const content = [
+        'SURAT KETERANGAN HASIL PENGUJIAN (SKHP)',
+        'BIDANG KEMETROLOGIAN - DINAS PERINDUSTRIAN DAN PERDAGANGAN KABUPATEN TANGERANG',
+        '------------------------------------------------------------------------------',
+        `Nomor Order : ${noOrder}`,
+        `Nama File   : ${fileName}`,
+        `Waktu Unduh : ${new Date().toLocaleString('id-ID')}`
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+
+      if (mode === 'open') {
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName.includes('.') ? fileName : `${fileName}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+    }
+
+    function isGoogleAppsScriptEnv() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function fetchAllViaAppsScript() {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          reject(new Error('Timeout koneksi server Apps Script (15 detik)'));
+        }, 15000);
+
+        try {
+          google.script.run
+            .withSuccessHandler(res => {
+              clearTimeout(timer);
+              if (res && res.success) {
+                resolve(res);
+              } else {
+                reject(new Error((res && res.error) || 'Gagal membaca data Spreadsheet dari server'));
+              }
+            })
+            .withFailureHandler(err => {
+              clearTimeout(timer);
+              reject(new Error((err && err.message) || String(err)));
+            })
+            .getDashboardData();
+        } catch (e) {
+          clearTimeout(timer);
+          reject(e);
+        }
+      });
+    }
+
+    async function fetchSheetRows(sheetName) {
+      const cacheBuster = Date.now();
+      const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_t=${cacheBuster}`;
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
+      if (!jsonMatch || !jsonMatch[1]) throw new Error('Format respons GViz tidak valid');
+      const payload = JSON.parse(jsonMatch[1]);
+      if (payload.status === 'error') throw new Error('Sheet error');
+
+      const cols = (payload.table.cols || []).map((c, idx) => {
+        const label = String(c.label || '').trim();
+        return label ? label.toLowerCase() : `col_${idx}`;
+      });
+      const rows = payload.table.rows || [];
+      return rows.map((row, idx) => {
+        const obj = { _rowIndex: idx };
+        (row.c || []).forEach((cell, cIdx) => {
+          const key = cols[cIdx] || `col_${cIdx}`;
+          obj[key] = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : cell.v) : '';
+        });
+        return obj;
+      });
+    }
+
+    function normalizeKeyName(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function buildRowLookup_(row) {
+      const map = {};
+      if (!row || typeof row !== 'object') return map;
+      Object.keys(row).forEach(k => {
+        const norm = normalizeKeyName(k);
+        if (norm && (map[norm] === undefined || String(map[norm]).trim() === '')) {
+          map[norm] = row[k];
+        }
+      });
+      return map;
+    }
+
+    function pickField(row, candidates, fallback = '-') {
+      const lookup = buildRowLookup_(row);
+      for (const key of candidates) {
+        const rawVal = row[key] !== undefined ? row[key] : lookup[normalizeKeyName(key)];
+        if (rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== '') {
+          return String(rawVal).trim();
+        }
+      }
+      return fallback;
+    }
+
+    function pickNoOrder1Field(row, fallback = '-') {
+      const lookup = buildRowLookup_(row);
+      const val = row['no. order1'] !== undefined ? row['no. order1'] : lookup['no order1'];
+      if (val !== undefined && val !== null && String(val).trim() !== '') {
+        return String(val).trim();
+      }
+      return fallback;
+    }
+
+    function getActiveStagesList() {
+      return ORDERED_STAGES.filter(stage => !['Penerbitan SPT Peneraan', 'Selesai'].includes(stage));
+    }
+
+    // Waktu update terbaru tiap Nomor Order diambil dari Sheet Status All kolom E (Waktu Input).
+    function getLatestStatusUpdateByOrder() {
+      const latestByOrder = new Map();
+      (state.data.all || []).forEach(row => {
+        const key = normalizeKeyName(row.nomorOrder || '');
+        const ts = parseDateParts(row.waktuInput).timestamp;
+        if (!key || !Number.isFinite(ts) || ts <= 0) return;
+        const previous = latestByOrder.get(key);
+        if (!previous || ts > previous) latestByOrder.set(key, ts);
+      });
+      return latestByOrder;
+    }
+
+    function sortAktifByLatestStatusUpdate(rows) {
+      const latestByOrder = getLatestStatusUpdateByOrder();
+      return [...rows].sort((a, b) => {
+        const keyA = normalizeKeyName(a.nomorOrder || '');
+        const keyB = normalizeKeyName(b.nomorOrder || '');
+        const ta = latestByOrder.get(keyA) || 0;
+        const tb = latestByOrder.get(keyB) || 0;
+        if (ta !== tb) return tb - ta;
+        // Jika belum ada riwayat update, gunakan Waktu Mulai terbaru sebagai fallback.
+        const startA = parseDateParts(a.waktuMulai).timestamp || 0;
+        const startB = parseDateParts(b.waktuMulai).timestamp || 0;
+        if (startA !== startB) return startB - startA;
+        return String(a.nomorOrder || '').localeCompare(String(b.nomorOrder || ''), 'id', { numeric: true, sensitivity: 'base' });
+      });
+    }
+
+    // Sorting manual Waktu Mulai; tanggal kosong selalu berada di bawah.
+    function sortAktifRowsByWaktuMulai(rows, direction = 'desc') {
+      return [...rows].sort((a, b) => {
+        const ta = parseDateParts(a.waktuMulai).timestamp;
+        const tb = parseDateParts(b.waktuMulai).timestamp;
+        const va = Boolean(a.waktuMulai && a.waktuMulai !== '-') && Number.isFinite(ta) && ta > 0;
+        const vb = Boolean(b.waktuMulai && b.waktuMulai !== '-') && Number.isFinite(tb) && tb > 0;
+        if (va !== vb) return va ? -1 : 1;
+        if (!va && !vb) return 0;
+        return direction === 'asc' ? ta - tb : tb - ta;
+      });
+    }
+
+    // Mengambil kunci bulan dari Waktu Mulai untuk kebutuhan filter bulan.
+    function getAktifMonthKey(dateStr) {
+      const parts = parseDateParts(dateStr);
+      return parts.year && parts.month ? `${parts.year}-${parts.month}` : '';
+    }
+
+    function populateAktifMonthFilter(rows) {
+      const el = document.getElementById('filterAktifBulan');
+      if (!el) return;
+      const currentVal = el.value;
+      const monthKeys = [...new Set(rows.map(row => getAktifMonthKey(row.waktuMulai)).filter(Boolean))]
+        .sort((a, b) => b.localeCompare(a));
+      const monthLabels = monthKeys.map(key => {
+        const [year, month] = key.split('-');
+        const monthName = MONTH_NAMES[Number(month) - 1] || month;
+        return `<option value="${key}">${monthName} ${year}</option>`;
+      }).join('');
+      el.innerHTML = '<option value="">Semua Bulan</option>' + monthLabels;
+      el.value = monthKeys.includes(currentVal) ? currentVal : '';
+    }
+
+    function normalizeAktifRows(rawRows) {
+      return rawRows
+        .map(r => {
+          // Struktur sumber "Status Aktif":
+          // A No. Order1, B Pemilik UTTP, C Nama Penera, E Status Pelayanan,
+          // F Waktu Mulai, G Durasi (hari), H Nomor SKHP,
+          // I Tanggal SKHP, J Jumlah SKHP (Lembar).
+          const nomorOrder = pickNoOrder1Field(r, pickField(r, ['col_0']));
+          const rawJumlah = pickField(r, [
+            'jumlah skhp (lembar)', 'jumlah skhp', 'col_9'
+          ], '0');
+          const rawDurasi = pickField(r, ['durasi (hari)', 'durasi', 'col_6'], '0');
+
+          return {
+            nomorOrder,
+            pemilikUttp: pickField(r, ['pemilik uttp', 'pemilik', 'col_1']),
+            namaPenera: pickField(r, ['nama penera', 'penera', 'col_2']),
+            statusPelayanan: pickField(r, ['status pelayanan', 'status', 'col_4']),
+            waktuMulai: pickField(r, ['waktu mulai', 'tanggal masuk', 'col_5']),
+            durasi: parseInt(String(rawDurasi).replace(/[^\d-]/g, ''), 10) || 0,
+            nomorSkhp: pickField(r, ['nomor skhp', 'no. skhp', 'col_7']),
+            tanggalSkhp: pickField(r, ['tanggal skhp', 'tgl skhp', 'col_8']),
+            jumlahSkhp: parseInt(String(rawJumlah).replace(/[^\d-]/g, ''), 10) || 0
+          };
+        })
+        .filter(item =>
+          item.nomorOrder !== '-' &&
+          normalizeKeyName(item.nomorOrder) !== 'no order1'
+        );
+    }
+
+    // Sorting manual tabel Status All berdasarkan kolom E: Waktu Input.
+    function sortAllRowsByWaktuInput(rows, direction = 'desc') {
+      return [...rows].sort((a, b) => {
+        const timeA = parseDateParts(a.waktuInput).timestamp;
+        const timeB = parseDateParts(b.waktuInput).timestamp;
+        const validA = Number.isFinite(timeA) && timeA > 0;
+        const validB = Number.isFinite(timeB) && timeB > 0;
+        if (validA && !validB) return -1;
+        if (!validA && validB) return 1;
+        if (!validA && !validB) return (Number(b._idx) || 0) - (Number(a._idx) || 0);
+        if (timeA !== timeB) return direction === 'asc' ? timeA - timeB : timeB - timeA;
+        return (Number(b._idx) || 0) - (Number(a._idx) || 0);
+      });
+    }
+
+    // Sorting manual Status Akhir berdasarkan kolom Waktu Selesai.
+    // Data tanpa Waktu Selesai selalu ditempatkan di bagian bawah.
+    function sortAkhirRowsByWaktuSelesai(rows, direction = 'desc') {
+      return [...rows].sort((a, b) => {
+        const timeA = parseDateParts(a.waktuSelesai).timestamp;
+        const timeB = parseDateParts(b.waktuSelesai).timestamp;
+        const validA = Number.isFinite(timeA) && timeA > 0;
+        const validB = Number.isFinite(timeB) && timeB > 0;
+        if (validA && !validB) return -1;
+        if (!validA && validB) return 1;
+        if (!validA && !validB) return 0;
+        return direction === 'asc' ? timeA - timeB : timeB - timeA;
+      });
+    }
+
+    // Sorting manual Status Akhir berdasarkan kolom Tanggal Peneraan.
+    // Data tanpa tanggal ditempatkan di bagian bawah.
+    function sortAkhirRowsByTanggalPeneraan(rows, direction = 'desc') {
+      return [...rows].sort((a, b) => {
+        const timeA = parseDateParts(a.tanggalPeneraan).timestamp;
+        const timeB = parseDateParts(b.tanggalPeneraan).timestamp;
+        const validA = Number.isFinite(timeA) && timeA > 0;
+        const validB = Number.isFinite(timeB) && timeB > 0;
+        if (validA && !validB) return -1;
+        if (!validA && validB) return 1;
+        if (!validA && !validB) return (Number(b._idx) || 0) - (Number(a._idx) || 0);
+        if (timeA !== timeB) return direction === 'asc' ? timeA - timeB : timeB - timeA;
+        return (Number(b._idx) || 0) - (Number(a._idx) || 0);
+      });
+    }
+
+    function normalizeAllRows(rawRows) {
+      const normalized = rawRows
+        .map((r, idx) => {
+          // Struktur sumber "Status All":
+          // A Timestamp, B No. Order1, C Pemilik, D Kegiatan yang diinput,
+          // E Waktu Input, J Nama Penera, K Nama Petugas, L Nomor SKHP.
+          // Kolom F-I merupakan kolom bantu/tahapan, bukan identitas order.
+          const nomorOrder = pickNoOrder1Field(r, pickField(r, ['col_1']));
+          const namaPetugas = pickField(r, ['nama petugas', 'petugas', 'col_10']);
+          const waktuInput = pickField(r, [
+            'waktu input', 'col_4', 'timestamp', 'waktu', 'tanggal', 'col_0'
+          ]);
+
+          return {
+            _idx: r._rowIndex !== undefined ? r._rowIndex : idx,
+            nomorOrder,
+            pemilik: pickField(r, ['pemilik', 'pemilik uttp', 'col_2']),
+            statusPelayanan: pickField(r, [
+              'kegiatan yang diinput', 'status terakhir', 'status pelayanan', 'status', 'col_3'
+            ]),
+            waktuInput,
+            namaPetugas,
+            namaPenera: pickField(r, ['nama penera', 'penera', 'col_9'], namaPetugas),
+            nomorSkhp: pickField(r, ['nomor skhp', 'no. skhp', 'col_11'])
+          };
+        })
+        .filter(item =>
+          item.nomorOrder !== '-' &&
+          normalizeKeyName(item.nomorOrder) !== 'no order1'
+        );
+
+      return sortAllRowsByWaktuInput(normalized, 'desc');
+    }
+
+    function normalizeAkhirRows(rawRows) {
+      return rawRows
+        .map(r => {
+          // Struktur sumber "Status Akhir":
+          // A No. Order1, B Pemilik, G Nama Penera, H Tanggal Peneraan,
+          // I Jumlah SKHP (Lembar), J File SKHP, K Status SKHP, L Waktu Selesai.
+          const rawJumlah = pickField(r, [
+            'jumlah skhp (lembar)', 'jumlah skhp', 'lembar', 'col_8'
+          ], '0');
+          const parsedJumlah = parseInt(String(rawJumlah).replace(/[^\d-]/g, ''), 10);
+
+          return {
+            noOrder: pickNoOrder1Field(r, pickField(r, ['col_0'])),
+            pemilik: pickField(r, ['pemilik', 'pemilik uttp', 'col_1']),
+            namaPenera: pickField(r, ['nama penera', 'penera', 'col_6']),
+            tanggalPeneraan: pickField(r, ['tanggal peneraan', 'tgl peneraan', 'col_7']),
+            jumlahSkhp: !isNaN(parsedJumlah) ? parsedJumlah : 0,
+            fileSkhp: pickField(r, ['file skhp', 'skhp', 'col_9']),
+            statusSkhp: pickField(r, ['status skhp', 'status', 'col_10']),
+            waktuSelesai: pickField(r, ['waktu selesai', 'tanggal selesai', 'col_11'])
+          };
+        })
+        .filter(item =>
+          item.noOrder !== '-' &&
+          normalizeKeyName(item.noOrder) !== 'no order1'
+        );
+    }
+
+    function applyFallbackDataset(reasonMessage) {
+      state.data.aktif = [...FALLBACK_DATA.aktif];
+      state.data.all = normalizeAllRows(
+        FALLBACK_DATA.all.map((item, idx) => ({
+          _rowIndex: idx,
+          'no. order1': item.nomorOrder,
+          pemilik: item.pemilik,
+          'kegiatan yang diinput': item.statusPelayanan,
+          'waktu input': item.waktuInput,
+          'nama petugas': item.namaPetugas,
+          'nama penera': item.namaPenera,
+          'nomor skhp': item.nomorSkhp
+        }))
+      );
+      state.data.akhir = [...FALLBACK_DATA.akhir];
+      if (reasonMessage) {
+        setConnectionStatus(false, reasonMessage);
+      }
+    }
+
+    function setConnectionStatus(isLive, message = '') {
+      const badge = document.getElementById('connectionBadge');
+      const banner = document.getElementById('statusBanner');
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerMessage = document.getElementById('bannerMessage');
+      const bannerIconWrap = document.getElementById('bannerIconWrap');
+
+      if (badge) {
+        if (isLive) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-dot"></span> Live Terhubung';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/30';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Simulasi Offline';
+        }
+      }
+
+      if (banner) {
+        if (isLive) {
+          banner.classList.add('hidden');
+        } else {
+          banner.classList.remove('hidden');
+          banner.className = 'rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 transition-all';
+          if (bannerIconWrap) bannerIconWrap.className = 'p-2 rounded-xl shrink-0 mt-0.5 bg-amber-500/20 text-amber-500';
+          if (bannerTitle) bannerTitle.textContent = 'Menampilkan Data Simulasi Lokal';
+          if (bannerMessage) bannerMessage.textContent = message || 'Koneksi langsung ke Google Sheets dibatasi atau offline. Dashboard menampilkan contoh data operasional.';
+        }
+      }
+    }
+
+    async function syncAllSheets() {
+      if (state.isSyncing) return;
+      state.isSyncing = true;
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+      try {
+        if (isGoogleAppsScriptEnv()) {
+          try {
+            const payload = await fetchAllViaAppsScript();
+            state.data.aktif = normalizeAktifRows(payload.aktif || []);
+            state.data.all = normalizeAllRows(payload.all || []);
+            state.data.akhir = normalizeAkhirRows(payload.akhir || []);
+            setConnectionStatus(true);
+          } catch (gasErr) {
+            const [rawAktif, rawAll, rawAkhir] = await Promise.all([
+              fetchSheetRows(SHEET_NAMES.aktif),
+              fetchSheetRows(SHEET_NAMES.all),
+              fetchSheetRows(SHEET_NAMES.akhir)
+            ]);
+            state.data.aktif = normalizeAktifRows(rawAktif);
+            state.data.all = normalizeAllRows(rawAll);
+            state.data.akhir = normalizeAkhirRows(rawAkhir);
+            setConnectionStatus(true);
+          }
+        } else {
+          const [rawAktif, rawAll, rawAkhir] = await Promise.all([
+            fetchSheetRows(SHEET_NAMES.aktif),
+            fetchSheetRows(SHEET_NAMES.all),
+            fetchSheetRows(SHEET_NAMES.akhir)
+          ]);
+          state.data.aktif = normalizeAktifRows(rawAktif);
+          state.data.all = normalizeAllRows(rawAll);
+          state.data.akhir = normalizeAkhirRows(rawAkhir);
+          setConnectionStatus(true);
+        }
+      } catch (err) {
+        if (!state.data.aktif.length) {
+          applyFallbackDataset(`Gagal memuat Google Sheets (${err.message}). Menampilkan data cadangan lokal.`);
+        } else {
+          setConnectionStatus(false, `Sinkronisasi tertunda (${err.message}). Menampilkan data terakhir.`);
+        }
+      } finally {
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const lastEl = document.getElementById('lastUpdatedText');
+        if (lastEl) lastEl.textContent = nowStr;
+
+        refreshAllViews();
+        state.isSyncing = false;
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function startAutoRefresh() {
+      if (state.autoRefreshTimer) {
+        clearInterval(state.autoRefreshTimer);
+        state.autoRefreshTimer = null;
+      }
+      const intervalMs = Number(state.autoRefreshIntervalMs) || 0;
+      if (intervalMs > 0) {
+        state.autoRefreshTimer = setInterval(() => {
+          // Hindari permintaan berulang ketika tab dashboard tidak sedang dibuka.
+          if (document.visibilityState === 'visible' && !state.isSyncing) {
+            syncAllSheets();
+          }
+        }, intervalMs);
+      }
+    }
+
+    function onChangeAutoRefreshInterval() {
+      const sel = document.getElementById('autoRefreshSelect');
+      if (!sel) return;
+      const val = parseInt(sel.value, 10);
+      state.autoRefreshIntervalMs = isNaN(val) ? 10000 : val;
+      try {
+        localStorage.setItem('dashboard_auto_refresh_ms', String(state.autoRefreshIntervalMs));
+      } catch (e) {}
+      startAutoRefresh();
+    }
+
+    function initAutoRefreshPreference() {
+      const sel = document.getElementById('autoRefreshSelect');
+      // Default lebih ringan: sinkronisasi setiap 10 menit.
+      // Preferensi lama 10 detik dimigrasikan agar tidak membebani dashboard.
+      let savedMs = 600000;
+      try {
+        const raw = localStorage.getItem('dashboard_auto_refresh_ms');
+        if (raw !== null && ['10000', '60000', '600000', '0'].includes(raw)) {
+          savedMs = raw === '10000' ? 600000 : parseInt(raw, 10);
+        }
+      } catch (e) {}
+      state.autoRefreshIntervalMs = savedMs;
+      if (sel) sel.value = String(savedMs);
+    }
+
+    function updateCountsBadges() {
+      const { aktif, all, akhir } = state.data;
+
+      const bAktif = document.getElementById('badgeCountAktif');
+      const bAll = document.getElementById('badgeCountAll');
+      const bAkhir = document.getElementById('badgeCountAkhir');
+      if (bAktif) bAktif.textContent = aktif.length;
+      if (bAll) bAll.textContent = all.length;
+      if (bAkhir) bAkhir.textContent = akhir.length;
+
+      const sbAktif = document.getElementById('sideBadgeAktif');
+      const sbAll = document.getElementById('sideBadgeAll');
+      const sbAkhir = document.getElementById('sideBadgeAkhir');
+      if (sbAktif) sbAktif.textContent = aktif.length;
+      if (sbAll) sbAll.textContent = all.length;
+      if (sbAkhir) sbAkhir.textContent = akhir.length;
+    }
+
+    function populateSelectOptions(selectId, values, defaultLabel, preserveOrder = false) {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const currentVal = el.value;
+      const list = preserveOrder
+        ? Array.from(new Set(values.filter(v => v && v !== '-')))
+        : Array.from(new Set(values.filter(v => v && v !== '-'))).sort();
+      el.innerHTML = `<option value="">${escapeHtml(defaultLabel)}</option>` +
+        list.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (list.includes(currentVal)) {
+        el.value = currentVal;
+      }
+    }
+
+    function populateMonthOptions(selectId) {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const currentVal = el.value;
+      el.innerHTML = '<option value="">Semua Bulan</option>' +
+        MONTH_NAMES.map((name, idx) => {
+          const val = String(idx + 1).padStart(2, '0');
+          return `<option value="${val}">${name}</option>`;
+        }).join('');
+      el.value = currentVal;
+    }
+
+    function populateAllDropdowns() {
+      updateCountsBadges();
+      const { aktif, all, akhir } = state.data;
+      const activeStages = getActiveStagesList();
+
+      populateSelectOptions('filterAktifPenera', aktif.map(d => d.namaPenera), 'Semua Nama Penera');
+      populateAktifMonthFilter(aktif);
+      populateSelectOptions('filterAktifStatus', activeStages, 'Semua Status Pelayanan', true);
+
+      populateSelectOptions('filterAllStatus', activeStages, 'Semua Status Pelayanan', true);
+      populateSelectOptions('filterAllPenera', all.map(d => d.namaPenera), 'Semua Nama Penera');
+      populateSelectOptions('filterAllPetugas', all.map(d => d.namaPetugas), 'Semua Nama Petugas');
+
+      const akhirYears = akhir.map(d => parseDateParts(d.tanggalPeneraan).year);
+      populateSelectOptions('filterAkhirPenera', akhir.map(d => d.namaPenera), 'Semua Nama Penera');
+      populateSelectOptions('filterAkhirTahun', akhirYears, 'Semua Tahun');
+      populateMonthOptions('filterAkhirBulan');
+
+      populateSelectOptions('filterDirectAkhirTahun', akhirYears, 'Semua Tahun');
+      populateMonthOptions('filterDirectAkhirBulan');
+
+      populateSelectOptions('filterScorecardAkhirTahun', akhirYears, 'Semua Tahun');
+      populateMonthOptions('filterScorecardAkhirBulan');
+
+      populateSelectOptions('filterDirectAllStatus', activeStages, 'Semua Status Pelayanan', true);
+    }
+
+    function updateScorecardAkhir() {
+      const akhir = state.data.akhir || [];
+      const tahun = document.getElementById('filterScorecardAkhirTahun')?.value || '';
+      const bulan = document.getElementById('filterScorecardAkhirBulan')?.value || '';
+
+      const filtered = akhir.filter(item => {
+        const parts = parseDateParts(item.waktuSelesai).year
+          ? parseDateParts(item.waktuSelesai)
+          : parseDateParts(item.tanggalPeneraan);
+        const matchTahun = !tahun || parts.year === tahun;
+        const matchBulan = !bulan || parts.month === bulan;
+        return matchTahun && matchBulan;
+      });
+
+      const totalLembar = filtered.reduce((sum, d) => sum + (Number(d.jumlahSkhp) || 0), 0);
+      const directOrderEl = document.getElementById('directKpiAkhirTotalOrder');
+      const directSkhpEl = document.getElementById('directKpiAkhirTotalSkhp');
+      if (directOrderEl) directOrderEl.textContent = filtered.length;
+      if (directSkhpEl) directSkhpEl.textContent = totalLembar;
+    }
+
+    function resetScorecardAkhirFilters() {
+      ['filterScorecardAkhirTahun', 'filterScorecardAkhirBulan'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      updateScorecardAkhir();
+    }
+
+    function renderScorecards() {
+      const aktif = state.data.aktif;
+      const activeStages = getActiveStagesList();
+      const totalEl = document.getElementById('kpiTotalOrderAktif');
+      const avgEl = document.getElementById('kpiAvgDurasiAktif');
+      if (totalEl) totalEl.textContent = aktif.length;
+
+      const avgDurasi = aktif.length
+        ? (aktif.reduce((acc, item) => acc + (Number(item.durasi) || 0), 0) / aktif.length).toFixed(1)
+        : '0';
+      if (avgEl) avgEl.textContent = avgDurasi;
+
+      const grid = document.getElementById('stageScorecardsGrid');
+      if (grid) {
+        grid.innerHTML = activeStages.map(stage => {
+          const count = aktif.filter(d => d.statusPelayanan.toLowerCase() === stage.toLowerCase()).length;
+          const isSelected = state.aktifStageFilter.toLowerCase() === stage.toLowerCase();
+          const cardCls = isSelected
+            ? 'border-cyan-500 bg-cyan-500/15 ring-1 ring-cyan-500/40'
+            : 'theme-subtle hover:border-cyan-500/40';
+          return `
+            <button type="button"
+                    onclick="filterByStageCard('${escapeHtml(stage)}')"
+                    class="text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${cardCls}">
+              <span class="text-xs font-medium theme-text-secondary line-clamp-1">${escapeHtml(stage)}</span>
+              <span class="px-2 py-0.5 rounded-lg text-xs font-bold font-mono bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 shrink-0">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const all = state.data.all;
+      const allLogEl = document.getElementById('kpiAllTotalLog');
+      const allOrderEl = document.getElementById('kpiAllUniqueOrder');
+      const allStaffEl = document.getElementById('kpiAllUniqueStaff');
+      if (allLogEl) allLogEl.textContent = all.length;
+      if (allOrderEl) allOrderEl.textContent = new Set(all.map(d => d.nomorOrder)).size;
+      if (allStaffEl) allStaffEl.textContent = new Set(all.map(d => d.namaPetugas).filter(v => v && v !== '-')).size;
+
+      const akhir = state.data.akhir;
+      const selesaiCount = akhir.filter(d => d.statusSkhp.toLowerCase().includes('selesai')).length;
+      const kirimCount = akhir.filter(d => d.statusSkhp.toLowerCase().includes('pengiriman') || d.statusSkhp.toLowerCase().includes('pengambilan')).length;
+      const totalLembar = akhir.reduce((sum, d) => sum + (Number(d.jumlahSkhp) || 0), 0);
+      const kpiSelesaiEl = document.getElementById('kpiAkhirSelesai');
+      const kpiKirimEl = document.getElementById('kpiAkhirPengiriman');
+      const kpiLembarEl = document.getElementById('kpiAkhirLembar');
+      if (kpiSelesaiEl) kpiSelesaiEl.textContent = selesaiCount;
+      if (kpiKirimEl) kpiKirimEl.textContent = kirimCount;
+      if (kpiLembarEl) kpiLembarEl.textContent = totalLembar;
+
+      updateScorecardAkhir();
+    }
+
+    function filterByStageCard(stage) {
+      state.aktifStageFilter = state.aktifStageFilter === stage ? '' : stage;
+      const statusSelect = document.getElementById('filterAktifStatus');
+      if (statusSelect) statusSelect.value = state.aktifStageFilter;
+
+      const pill = document.getElementById('activeFilterPill');
+      const label = document.getElementById('activeFilterLabel');
+      if (pill && label) {
+        if (state.aktifStageFilter) {
+          pill.classList.remove('hidden');
+          pill.classList.add('inline-flex');
+          label.textContent = state.aktifStageFilter;
+        } else {
+          pill.classList.add('hidden');
+          pill.classList.remove('inline-flex');
+        }
+      }
+      renderScorecards();
+      applyFiltersAktif();
+    }
+
+    function clearAktifStageFilter() {
+      state.aktifStageFilter = '';
+      const statusSelect = document.getElementById('filterAktifStatus');
+      if (statusSelect) statusSelect.value = '';
+      const pill = document.getElementById('activeFilterPill');
+      if (pill) {
+        pill.classList.add('hidden');
+        pill.classList.remove('inline-flex');
+      }
+      renderScorecards();
+      applyFiltersAktif();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isLight = document.documentElement.classList.contains('light');
+      const textColor = isLight ? '#475569' : '#94A3B8';
+      const gridColor = isLight ? 'rgba(203, 213, 225, 0.5)' : 'rgba(51, 65, 85, 0.45)';
+
+      const ctxAktif = document.getElementById('chartAktifStatus');
+      if (ctxAktif) {
+        const activeStages = getActiveStagesList();
+        const counts = activeStages.map(st =>
+          state.data.aktif.filter(d => d.statusPelayanan.toLowerCase() === st.toLowerCase()).length
+        );
+        const palette = ['#F59E0B', '#3B82F6', '#06B6D4', '#8B5CF6', '#EC4899', '#10B981', '#F97316', '#14B8A6'];
+        if (state.charts.aktif) state.charts.aktif.destroy();
+        state.charts.aktif = new Chart(ctxAktif, {
+          type: 'doughnut',
+          data: {
+            labels: activeStages,
+            datasets: [{
+              data: counts,
+              backgroundColor: activeStages.map((_, idx) => palette[idx % palette.length]),
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: textColor, boxWidth: 10, font: { size: 10 } }
+              }
+            }
+          }
+        });
+      }
+
+      if (state.charts.all) {
+        state.charts.all.destroy();
+        state.charts.all = null;
+      }
+
+      const ctxAkhir = document.getElementById('chartAkhirPenera');
+      if (ctxAkhir && state.activeTab === 'akhir') {
+        const peneraMap = {};
+        state.data.akhir.forEach(item => {
+          const name = item.namaPenera || 'Lainnya';
+          if (!peneraMap[name]) peneraMap[name] = { orders: 0, sheets: 0 };
+          peneraMap[name].orders += 1;
+          peneraMap[name].sheets += Number(item.jumlahSkhp) || 0;
+        });
+        const labels = Object.keys(peneraMap);
+        if (state.charts.akhir) state.charts.akhir.destroy();
+        state.charts.akhir = new Chart(ctxAkhir, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Order Selesai',
+                data: labels.map(k => peneraMap[k].orders),
+                backgroundColor: '#10B981',
+                borderRadius: 6
+              },
+              {
+                label: 'Lembar SKHP',
+                data: labels.map(k => peneraMap[k].sheets),
+                backgroundColor: '#06B6D4',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: textColor } } },
+            scales: {
+              x: { ticks: { color: textColor }, grid: { display: false } },
+              y: { ticks: { color: textColor, stepSize: 1 }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderPagination(containerId, totalItems, pageObj, onPageChangeFnName) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageObj.perPage));
+      if (pageObj.page > totalPages) pageObj.page = totalPages;
+
+      el.innerHTML = `
+        <span>Halaman <strong class="theme-text-primary">${pageObj.page}</strong> dari <strong class="theme-text-primary">${totalPages}</strong></span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" ${pageObj.page <= 1 ? 'disabled' : ''} onclick="${onPageChangeFnName}(${pageObj.page - 1})"
+                  class="px-3 py-1.5 rounded-lg theme-elevated border theme-text-primary disabled:opacity-40 transition">Sebelumnya</button>
+          <button type="button" ${pageObj.page >= totalPages ? 'disabled' : ''} onclick="${onPageChangeFnName}(${pageObj.page + 1})"
+                  class="px-3 py-1.5 rounded-lg theme-elevated border theme-text-primary disabled:opacity-40 transition">Berikutnya</button>
+        </div>
+      `;
+    }
+
+    function applyFiltersAktif(resetPage = true) {
+      if (resetPage) state.pagination.aktif.page = 1;
+      const q = (document.getElementById('searchAktif')?.value || '').toLowerCase().trim();
+      const penera = document.getElementById('filterAktifPenera')?.value || '';
+      const status = document.getElementById('filterAktifStatus')?.value || '';
+      const bulan = document.getElementById('filterAktifBulan')?.value || '';
+
+      const filteredRows = state.data.aktif.filter(item => {
+        const matchQ = !q ||
+          item.nomorOrder.toLowerCase().includes(q) ||
+          item.pemilikUttp.toLowerCase().includes(q) ||
+          item.nomorSkhp.toLowerCase().includes(q);
+        const matchPenera = !penera || item.namaPenera === penera;
+        const matchStatus = !status || item.statusPelayanan.toLowerCase() === status.toLowerCase();
+        const matchBulan = !bulan || getAktifMonthKey(item.waktuMulai) === bulan;
+        return matchQ && matchPenera && matchStatus && matchBulan;
+      });
+      const sortWaktuMulai = document.getElementById('sortAktifWaktuMulai')?.value || 'auto';
+      if (sortWaktuMulai === 'desc' || sortWaktuMulai === 'asc') {
+        state.filtered.aktif = sortAktifRowsByWaktuMulai(filteredRows, sortWaktuMulai);
+      } else {
+        // Default: order dengan status yang paling baru diperbarui di Status All berada paling atas.
+        state.filtered.aktif = sortAktifByLatestStatusUpdate(filteredRows);
+      }
+
+      renderTableAktif();
+    }
+
+    function changePageAktif(newPage) {
+      state.pagination.aktif.page = Math.max(1, newPage);
+      renderTableAktif();
+    }
+
+    function renderTableAktif() {
+      const tbody = document.getElementById('tbodyAktif');
+      if (!tbody) return;
+      const list = state.filtered.aktif;
+      const { page, perPage } = state.pagination.aktif;
+      const start = (page - 1) * perPage;
+      const slice = list.slice(start, start + perPage);
+
+      const showEl = document.getElementById('aktifShowingCount');
+      const totalEl = document.getElementById('aktifTotalCount');
+      if (showEl) showEl.textContent = list.length;
+      if (totalEl) totalEl.textContent = state.data.aktif.length;
+
+      if (!slice.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-8 px-4 text-left theme-text-muted">Tidak ada data order aktif yang sesuai filter.</td></tr>';
+      } else {
+        tbody.innerHTML = slice.map(item => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-cyan-600 dark:text-cyan-400 text-left whitespace-nowrap">${escapeHtml(item.nomorOrder)}</td>
+            <td class="py-3 px-4 font-medium theme-text-primary text-left">${escapeHtml(item.pemilikUttp)}</td>
+            <td class="py-3 px-4 theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.namaPenera)}</td>
+            <td class="py-3 px-4 text-left whitespace-nowrap">${getStatusBadgeHtml(item.statusPelayanan, false)}</td>
+            <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.waktuMulai)}</td>
+            <td class="py-3 px-2 w-[6ch] max-w-[6ch] font-mono text-xs theme-text-primary text-left">${escapeHtml(formatJumlahSkhp(item.jumlahSkhp))}</td>
+            <td class="py-3 px-4 font-mono text-xs theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.nomorSkhp)}</td>
+            <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.tanggalSkhp)}</td>
+            <td class="py-3 px-2 w-[6ch] max-w-[6ch] font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 text-left">${escapeHtml(item.durasi)}</td>
+          </tr>
+        `).join('');
+      }
+      renderPagination('paginationAktif', list.length, state.pagination.aktif, 'changePageAktif');
+    }
+
+    function resetFiltersAktif() {
+      const s = document.getElementById('searchAktif');
+      const p = document.getElementById('filterAktifPenera');
+      if (s) s.value = '';
+      if (p) p.value = '';
+      const sortWaktuMulai = document.getElementById('sortAktifWaktuMulai');
+      const bulan = document.getElementById('filterAktifBulan');
+      if (sortWaktuMulai) sortWaktuMulai.value = 'auto';
+      if (bulan) bulan.value = '';
+      clearAktifStageFilter();
+    }
+
+    function applyFiltersAll(resetPage = true) {
+      if (resetPage) state.pagination.all.page = 1;
+      const q = (document.getElementById('searchAll')?.value || '').toLowerCase().trim();
+      const status = document.getElementById('filterAllStatus')?.value || '';
+      const penera = document.getElementById('filterAllPenera')?.value || '';
+      const petugas = document.getElementById('filterAllPetugas')?.value || '';
+
+      state.filtered.all = sortAllRowsByWaktuInput(state.data.all.filter(item => {
+        const matchQ = !q ||
+          item.nomorOrder.toLowerCase().includes(q) ||
+          item.pemilik.toLowerCase().includes(q) ||
+          item.nomorSkhp.toLowerCase().includes(q);
+        const matchStatus = !status || item.statusPelayanan.toLowerCase() === status.toLowerCase();
+        const matchPenera = !penera || item.namaPenera === penera;
+        const matchPetugas = !petugas || item.namaPetugas === petugas;
+        return matchQ && matchStatus && matchPenera && matchPetugas;
+      }), document.getElementById('sortAllWaktuInput')?.value || 'desc');
+
+      renderTableAll();
+    }
+
+    function changePageAll(newPage) {
+      state.pagination.all.page = Math.max(1, newPage);
+      renderTableAll();
+    }
+
+    function renderTableAll() {
+      const tbody = document.getElementById('tbodyAll');
+      if (!tbody) return;
+      const list = state.filtered.all;
+      const { page, perPage } = state.pagination.all;
+      const start = (page - 1) * perPage;
+      const slice = list.slice(start, start + perPage);
+
+      const showEl = document.getElementById('allShowingCount');
+      const totalEl = document.getElementById('allTotalCount');
+      if (showEl) showEl.textContent = list.length;
+      if (totalEl) totalEl.textContent = state.data.all.length;
+
+      if (!slice.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 px-4 text-left theme-text-muted">Tidak ada riwayat log yang sesuai filter.</td></tr>';
+      } else {
+        tbody.innerHTML = slice.map(item => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400 text-left whitespace-nowrap">${escapeHtml(item.nomorOrder)}</td>
+            <td class="py-3 px-4 font-medium theme-text-primary text-left">${escapeHtml(item.pemilik)}</td>
+            <td class="py-3 px-4 text-left whitespace-nowrap">${getStatusBadgeHtml(item.statusPelayanan)}</td>
+            <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.waktuInput)}</td>
+            <td class="py-3 px-4 theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.namaPetugas)}</td>
+          </tr>
+        `).join('');
+      }
+      renderPagination('paginationAll', list.length, state.pagination.all, 'changePageAll');
+    }
+
+    function resetFiltersAll() {
+      ['searchAll', 'filterAllStatus', 'filterAllPenera', 'filterAllPetugas'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const sortEl = document.getElementById('sortAllWaktuInput');
+      if (sortEl) sortEl.value = 'desc';
+      applyFiltersAll();
+    }
+
+    function applyFiltersAkhir(resetPage = true) {
+      if (resetPage) state.pagination.akhir.page = 1;
+      const q = (document.getElementById('searchAkhir')?.value || '').toLowerCase().trim();
+      const penera = document.getElementById('filterAkhirPenera')?.value || '';
+      const tahun = document.getElementById('filterAkhirTahun')?.value || '';
+      const bulan = document.getElementById('filterAkhirBulan')?.value || '';
+
+      state.filtered.akhir = sortAkhirRowsByWaktuSelesai(state.data.akhir.filter(item => {
+        const matchQ = !q || item.noOrder.toLowerCase().includes(q) || item.pemilik.toLowerCase().includes(q);
+        const matchPenera = !penera || item.namaPenera === penera;
+        const parts = parseDateParts(item.tanggalPeneraan);
+        const matchTahun = !tahun || parts.year === tahun;
+        const matchBulan = !bulan || parts.month === bulan;
+        return matchQ && matchPenera && matchTahun && matchBulan;
+      }), document.getElementById('sortAkhirTanggalPeneraan')?.value || 'desc');
+
+      renderTableAkhir();
+    }
+
+    function changePageAkhir(newPage) {
+      state.pagination.akhir.page = Math.max(1, newPage);
+      renderTableAkhir();
+    }
+
+    function renderTableAkhir() {
+      const tbody = document.getElementById('tbodyAkhir');
+      if (!tbody) return;
+      const list = state.filtered.akhir;
+      const { page, perPage } = state.pagination.akhir;
+      const start = (page - 1) * perPage;
+      const slice = list.slice(start, start + perPage);
+
+      const showEl = document.getElementById('akhirShowingCount');
+      const totalEl = document.getElementById('akhirTotalCount');
+      if (showEl) showEl.textContent = list.length;
+      if (totalEl) totalEl.textContent = state.data.akhir.length;
+
+      if (!slice.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-left theme-text-muted">Tidak ada data status akhir yang sesuai filter.</td></tr>';
+      } else {
+        tbody.innerHTML = slice.map(item => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 text-left whitespace-nowrap">${escapeHtml(item.noOrder)}</td>
+            <td class="py-3.5 px-5 font-medium theme-text-primary text-left">${escapeHtml(item.pemilik)}</td>
+            <td class="py-3.5 px-5 theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.namaPenera)}</td>
+            <td class="py-3.5 px-5 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.tanggalPeneraan)}</td>
+            <td class="py-3.5 px-5 text-left whitespace-nowrap">${renderFileSkhpAction(item.fileSkhp, item.noOrder)}</td>
+            <td class="py-3.5 px-5 text-left whitespace-nowrap">${getStatusBadgeHtml(item.statusSkhp)}</td>
+            <td class="py-3.5 px-5 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.waktuSelesai)}</td>
+          </tr>
+        `).join('');
+      }
+      renderPagination('paginationAkhir', list.length, state.pagination.akhir, 'changePageAkhir');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function resetFiltersAkhir() {
+      ['searchAkhir', 'filterAkhirPenera', 'filterAkhirTahun', 'filterAkhirBulan'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const sortEl = document.getElementById('sortAkhirTanggalPeneraan');
+      if (sortEl) sortEl.value = 'desc';
+      applyFiltersAkhir();
+    }
+
+    function applyDirectAkhirFilters() {
+      const q = (document.getElementById('searchDirectAkhir')?.value || '').toLowerCase().trim();
+      const tahun = document.getElementById('filterDirectAkhirTahun')?.value || '';
+      const bulan = document.getElementById('filterDirectAkhirBulan')?.value || '';
+
+      state.filtered.directAkhir = sortAkhirRowsByTanggalPeneraan(state.data.akhir.filter(item => {
+        const matchQ = !q ||
+          item.noOrder.toLowerCase().includes(q) ||
+          item.pemilik.toLowerCase().includes(q) ||
+          item.namaPenera.toLowerCase().includes(q);
+        const parts = parseDateParts(item.tanggalPeneraan);
+        const matchTahun = !tahun || parts.year === tahun;
+        const matchBulan = !bulan || parts.month === bulan;
+        return matchQ && matchTahun && matchBulan;
+      }), document.getElementById('sortDirectAkhirTanggalPeneraan')?.value || 'desc');
+
+      const showEl = document.getElementById('directAkhirShowingCount');
+      const totalEl = document.getElementById('directAkhirTotalCount');
+      const directAkhirRows = state.filtered.directAkhir.slice(0, 10);
+      if (showEl) showEl.textContent = directAkhirRows.length;
+      if (totalEl) totalEl.textContent = state.data.akhir.length;
+
+      const tbody = document.getElementById('tbodyDirectAkhir');
+      if (!tbody) return;
+      if (!directAkhirRows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-left theme-text-muted">Tidak ada data status akhir.</td></tr>';
+      } else {
+        tbody.innerHTML = directAkhirRows.map(item => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400 text-left whitespace-nowrap">${escapeHtml(item.noOrder)}</td>
+            <td class="py-3 px-4 font-medium theme-text-primary text-left">${escapeHtml(item.pemilik)}</td>
+            <td class="py-3 px-4 theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.namaPenera)}</td>
+            <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.tanggalPeneraan)}</td>
+            <td class="py-3 px-4 text-left whitespace-nowrap">${renderFileSkhpAction(item.fileSkhp, item.noOrder)}</td>
+            <td class="py-3 px-4 text-left whitespace-nowrap">${getStatusBadgeHtml(item.statusSkhp)}</td>
+            <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.waktuSelesai)}</td>
+          </tr>
+        `).join('');
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function resetDirectAkhirFilters() {
+      ['searchDirectAkhir', 'filterDirectAkhirTahun', 'filterDirectAkhirBulan'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const sortEl = document.getElementById('sortDirectAkhirTanggalPeneraan');
+      if (sortEl) sortEl.value = 'desc';
+      applyDirectAkhirFilters();
+    }
+
+    function applyDirectAllFilters() {
+      const q = (document.getElementById('searchDirectAll')?.value || '').toLowerCase().trim();
+      const status = document.getElementById('filterDirectAllStatus')?.value || '';
+
+      state.filtered.directAll = sortAllRowsByWaktuInput(state.data.all.filter(item => {
+        const matchQ = !q ||
+          item.nomorOrder.toLowerCase().includes(q) ||
+          item.pemilik.toLowerCase().includes(q) ||
+          item.namaPetugas.toLowerCase().includes(q);
+        const matchStatus = !status || item.statusPelayanan.toLowerCase() === status.toLowerCase();
+        return matchQ && matchStatus;
+      }), document.getElementById('sortDirectAllWaktuInput')?.value || 'desc');
+
+      const showEl = document.getElementById('directAllShowingCount');
+      const totalEl = document.getElementById('directAllTotalCount');
+      if (showEl) showEl.textContent = state.filtered.directAll.length;
+      if (totalEl) totalEl.textContent = state.data.all.length;
+
+      const tbody = document.getElementById('tbodyDirectAll');
+      if (!tbody) return;
+      if (!state.filtered.directAll.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 px-4 text-left theme-text-muted">Tidak ada data status all.</td></tr>';
+      } else {
+        tbody.innerHTML = state.filtered.directAll.map(item => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.waktuInput)}</td>
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400 text-left whitespace-nowrap">${escapeHtml(item.nomorOrder)}</td>
+            <td class="py-3 px-4 font-medium theme-text-primary text-left">${escapeHtml(item.pemilik)}</td>
+            <td class="py-3 px-4 text-left whitespace-nowrap">${getStatusBadgeHtml(item.statusPelayanan)}</td>
+            <td class="py-3 px-4 theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.namaPetugas)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function resetDirectAllFilters() {
+      ['searchDirectAll', 'filterDirectAllStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      applyDirectAllFilters();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isLight = html.classList.toggle('light');
+      html.classList.toggle('dark', !isLight);
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon) icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+      if (label) label.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      renderCharts();
+    }
+
+    function toggleMobileSidebar(forceOpen) {
+      const sidebar = document.getElementById('leftSidebar');
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+      const isCurrentlyOpen = !sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !isCurrentlyOpen;
+
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function scrollToElementById(elementId) {
+      toggleMobileSidebar(false);
+      const target = document.getElementById(elementId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function updateSidebarActiveState(tabKey) {
+      const keys = ['aktif', 'akhir', 'all'];
+      keys.forEach(k => {
+        const btn = document.getElementById(`sideNav-${k}`);
+        if (!btn) return;
+        if (k === tabKey) {
+          btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-cyan-600 dark:text-cyan-300 border border-cyan-500/40 shadow-sm';
+        } else {
+          btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition theme-text-secondary hover:bg-slate-800/40 border border-transparent';
+        }
+      });
+    }
+
+
+    function closeExternalActivityPage() { navigateToStatusShortcut('aktif'); }
+
+    function loadExternalActivityData() {
+      if (externalActivityState.loading) return;
+      externalActivityState.loading = true;
+      const msg = document.getElementById('extLoadMessage');
+      msg.classList.remove('hidden');
+      msg.textContent = 'Sedang mengambil data dari Google Sheets…';
+
+      // JSONP avoids browser CORS restrictions on a standalone HTML dashboard.
+      const callbackName = `__activityGviz_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      const script = document.createElement('script');
+      const url = new URL(`https://docs.google.com/spreadsheets/d/${EXTERNAL_ACTIVITY_SHEET_ID}/gviz/tq`);
+      url.searchParams.set('tqx', `out:json;responseHandler:${callbackName}`);
+      url.searchParams.set('gid', '0');
+      url.searchParams.set('_', String(Date.now()));
+      let settled = false;
+      const cleanup = () => {
+        settled = true;
+        clearTimeout(timer);
+        script.remove();
+        try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+        externalActivityState.loading = false;
+      };
+      const fail = error => {
+        if (settled) return;
+        cleanup();
+        msg.classList.remove('hidden');
+        msg.innerHTML = `<strong>Gagal mengambil data dari Google Sheets.</strong><br>${escapeHtmlExternal(error)}<br><span class="text-xs">Pastikan spreadsheet dapat diakses oleh siapa saja yang memiliki link dengan izin Pelihat, dan periksa apakah ID spreadsheet serta tab (gid=0) masih benar.</span>`;
+      };
+      const timer = setTimeout(() => fail('Waktu tunggu habis saat menghubungi Google Sheets.'), 20000);
+      window[callbackName] = payload => {
+        if (settled) return;
+        if (!payload || payload.status === 'error') {
+          const e = payload?.errors?.[0];
+          fail(e?.detailed_message || e?.message || 'Google Sheets mengembalikan respons yang tidak valid.');
+          return;
+        }
+        const table = payload.table;
+        if (!table || !table.cols) { fail('Struktur tabel tidak ditemukan pada tab pertama.'); return; }
+        externalActivityState.headers = table.cols.map((c,i) => (c.label || c.id || `Kolom ${i+1}`).trim());
+        externalActivityState.rows = (table.rows || []).map(r => (r.c || []).map(c => c ? (c.f ?? c.v ?? '') : ''));
+        externalActivityState.loaded = true;
+        externalActivityState.page = 1;
+        cleanup();
+        msg.classList.add('hidden');
+        renderExternalActivityTable();
+      };
+      script.onerror = () => fail('Browser tidak dapat memuat respons Google Sheets. Periksa publikasi dan izin akses spreadsheet.');
+      script.src = url.toString();
+      document.head.appendChild(script);
+    }
+
+    function escapeHtmlExternal(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function renderExternalActivityTable() {
+      const q = (document.getElementById('extSearch')?.value || '').toLowerCase().trim();
+      const filtered = externalActivityState.rows.filter(row => !q || row.some(v => String(v ?? '').toLowerCase().includes(q)));
+      const {headers, pageSize} = externalActivityState;
+      const totalPages = Math.max(1,Math.ceil(filtered.length/pageSize));
+      externalActivityState.page = Math.min(externalActivityState.page,totalPages);
+      const start = (externalActivityState.page-1)*pageSize;
+      const shown = filtered.slice(start,start+pageSize);
+      document.getElementById('extTotalRows').textContent = externalActivityState.rows.length.toLocaleString('id-ID');
+      document.getElementById('extTotalCols').textContent = headers.length.toLocaleString('id-ID');
+      document.getElementById('extFilteredRows').textContent = filtered.length.toLocaleString('id-ID');
+      document.getElementById('extTableHead').innerHTML = `<tr>${headers.map(h=>`<th class="px-4 py-3 text-left whitespace-nowrap">${escapeHtmlExternal(h)}</th>`).join('')}</tr>`;
+      document.getElementById('extTableBody').innerHTML = shown.length ? shown.map(row=>`<tr class="hover:bg-slate-500/5">${headers.map((_,i)=>`<td class="px-4 py-3 whitespace-nowrap">${escapeHtmlExternal(row[i] ?? '')}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${Math.max(headers.length,1)}" class="px-4 py-10 text-center theme-text-muted">Tidak ada data yang cocok.</td></tr>`;
+      document.getElementById('extPageInfo').textContent = filtered.length ? `Menampilkan ${start+1}–${Math.min(start+pageSize,filtered.length)} dari ${filtered.length} data • Halaman ${externalActivityState.page}/${totalPages}` : 'Belum ada data';
+    }
+
+    function changeExternalPage(delta) {
+      externalActivityState.page = Math.max(1,externalActivityState.page+delta);
+      renderExternalActivityTable();
+    }
+    function changeExternalPageSize() {
+      externalActivityState.pageSize = Number(document.getElementById('extPageSize').value) || 20;
+      externalActivityState.page = 1; renderExternalActivityTable();
+    }
+
+    function switchTab(tabKey) { showStatusPage(tabKey); }
+
+
+    function setupSeparateStatusPages() {
+      const main = document.querySelector('main');
+      const aktif = document.getElementById('statusPageAktif');
+      const akhir = document.getElementById('statusPageAkhir');
+      const all = document.getElementById('statusPageAll');
+      const move = (id, target) => { const el = document.getElementById(id); if (el && target) target.appendChild(el); };
+      move('sectionScorecards', aktif);
+      move('sectionStatusTabs', aktif);
+      move('sectionScorecardAkhir', akhir);
+      move('directTableAkhirSection', akhir);
+      move('directTableAllSection', all);
+      // Pada halaman Aktif, tampilkan hanya panel Status Aktif tanpa tab silang.
+      const tabs = document.querySelector('#sectionStatusTabs > div');
+      if (tabs) tabs.classList.add('hidden');
+      ['all','akhir'].forEach(k => document.getElementById(`panel-${k}`)?.classList.add('hidden'));
+      document.querySelector('section[aria-label="Tabel Status Akhir dan Status All"]')?.remove();
+      document.getElementById('externalActivityPage')?.remove();
+      showStatusPage('aktif');
+    }
+
+    function showStatusPage(tabKey) {
+      const pages = {aktif:'statusPageAktif', akhir:'statusPageAkhir', all:'statusPageAll'};
+      Object.entries(pages).forEach(([key,id]) => document.getElementById(id)?.classList.toggle('hidden', key !== tabKey));
+      state.activeTab = tabKey;
+      updateSidebarActiveState(tabKey);
+      const sheetNameEl = document.getElementById('currentSheetName');
+      if (sheetNameEl && SHEET_NAMES[tabKey]) sheetNameEl.textContent = SHEET_NAMES[tabKey];
+      if (tabKey === 'aktif') renderCharts();
+      toggleMobileSidebar(false);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function navigateToStatusShortcut(tabKey) {
+      showStatusPage(tabKey);
+    }
+
+    function refreshAllViews() {
+      populateAllDropdowns();
+      renderScorecards();
+      applyFiltersAktif(false);
+      applyFiltersAll(false);
+      applyFiltersAkhir(false);
+      applyDirectAkhirFilters();
+      applyDirectAllFilters();
+      renderCharts();
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeInputPasswordModal();
+        return;
+      }
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.ctrlKey || e.metaKey || e.altKey) {
+        return;
+      }
+      if (e.key === '1') {
+        navigateToStatusShortcut('aktif');
+      } else if (e.key === '2') {
+        navigateToStatusShortcut('akhir');
+      } else if (e.key === '3') {
+        navigateToStatusShortcut('all');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+      initAutoRefreshPreference();
+      setupSeparateStatusPages();
+      applyFallbackDataset('');
+      refreshAllViews();
+      syncAllSheets();
+      startAutoRefresh();
+    });
+  </script>
+</body>
+</html>
