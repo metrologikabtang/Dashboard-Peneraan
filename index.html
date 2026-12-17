@@ -1466,42 +1466,59 @@
     }
 
     function trackingSkhpLatestRecords() {
-      // Status terakhir ditentukan dari posisi baris di Status All,
-      // bukan dari perbandingan timestamp. Baris paling bawah dianggap terbaru.
+      // Semua informasi diambil dari Status All dengan membaca baris terbawah dahulu.
+      // Setiap order memiliki baris aktivitas terakhir, baris penerbitan SPT,
+      // dan baris penomoran SKHP yang dapat berbeda.
       const allRowsBottomUp = [...(state.data.all || [])].sort((a, b) => {
         const rowA = Number(a._idx ?? a._rowIndex ?? 0);
         const rowB = Number(b._idx ?? b._rowIndex ?? 0);
         return rowB - rowA;
       });
 
-      // Data file SKHP hanya sebagai pelengkap dari Status Akhir.
+      // File SKHP tetap menjadi pelengkap dari Status Akhir.
       const fileByOrder = new Map();
       (state.data.akhir || []).forEach(r => {
         const key = normalizeKeyName(r.noOrder || '');
         if (!key || key === '-') return;
-        if (r.fileSkhp && r.fileSkhp !== '-') {
-          fileByOrder.set(key, r.fileSkhp);
-        }
+        if (r.fileSkhp && r.fileSkhp !== '-') fileByOrder.set(key, r.fileSkhp);
       });
 
       const latestByOrder = new Map();
       allRowsBottomUp.forEach(r => {
         const order = String(r.nomorOrder || '').trim();
         const key = normalizeKeyName(order);
-        if (!key || key === '-' || key === 'no order1' || latestByOrder.has(key)) return;
+        if (!key || key === '-' || key === 'no order1') return;
 
-        latestByOrder.set(key, {
-          order,
-          company: r.pemilik || '-',
-          status: r.statusPelayanan || '-',
-          sortDate: r.waktuInput || '',
-          waktu: r.waktuInput || '-',
-          // normalizeAllRows mengambil namaPenera dari kolom J Status All.
-          penera: r.namaPenera || '-',
-          nomorSkhp: r.nomorSkhp || '-',
-          fileSkhp: fileByOrder.get(key) || '-',
-          source: 'Status All'
-        });
+        const kegiatan = normalizeKeyName(r.statusPelayanan || '');
+
+        // Baris pertama yang ditemukan dari bawah untuk setiap kegiatan adalah yang terbaru.
+        if (!latestByOrder.has(key)) {
+          latestByOrder.set(key, {
+            order,
+            company: r.pemilik || '-',
+            status: r.statusPelayanan || '-',
+            sortDate: r.waktuInput || '',
+            waktu: r.waktuInput || '-',
+            penera: '-',
+            nomorSkhp: '-',
+            fileSkhp: fileByOrder.get(key) || '-',
+            source: 'Status All'
+          });
+        }
+
+        const record = latestByOrder.get(key);
+
+        // Nama Penera: kolom J (index 9), hanya dari aktivitas Penerbitan SPT Peneraan.
+        if (kegiatan === normalizeKeyName('penerbitan SPT Peneraan') && record.penera === '-') {
+          const namaPenera = String(r.namaPenera || '').trim();
+          if (namaPenera && namaPenera !== '-') record.penera = namaPenera;
+        }
+
+        // Nomor SKHP: kolom L (index 11), hanya dari aktivitas Penomoran SKHP.
+        if (kegiatan === normalizeKeyName('Penomoran SKHP') && record.nomorSkhp === '-') {
+          const nomorSkhp = String(r.nomorSkhp || '').trim();
+          if (nomorSkhp && nomorSkhp !== '-') record.nomorSkhp = nomorSkhp;
+        }
       });
 
       return [...latestByOrder.values()];
