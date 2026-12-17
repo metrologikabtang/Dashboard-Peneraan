@@ -1466,26 +1466,45 @@
     }
 
     function trackingSkhpLatestRecords() {
-      const byOrder = new Map();
-      const put = (order, record) => {
-        const key = normalizeKeyName(order);
-        if (!key || key === '-' || key === 'no order1') return;
-        const current = byOrder.get(key);
-        const stamp = parseDateParts(record.sortDate || '').timestamp || 0;
-        const oldStamp = current ? (parseDateParts(current.sortDate || '').timestamp || 0) : -1;
-        if (!current || stamp >= oldStamp) byOrder.set(key, { ...record, order, sortDate: record.sortDate || '' });
-        else {
-          // Lengkapi rekod terbaru dengan identitas/file dari sumber lain tanpa mengganti status terkini.
-          if ((!current.fileSkhp || current.fileSkhp === '-') && record.fileSkhp) current.fileSkhp = record.fileSkhp;
-          if ((!current.company || current.company === '-') && record.company) current.company = record.company;
-          if ((!current.nomorSkhp || current.nomorSkhp === '-') && record.nomorSkhp) current.nomorSkhp = record.nomorSkhp;
+      // Status terakhir ditentukan dari posisi baris di Status All,
+      // bukan dari perbandingan timestamp. Baris paling bawah dianggap terbaru.
+      const allRowsBottomUp = [...(state.data.all || [])].sort((a, b) => {
+        const rowA = Number(a._idx ?? a._rowIndex ?? 0);
+        const rowB = Number(b._idx ?? b._rowIndex ?? 0);
+        return rowB - rowA;
+      });
+
+      // Data file SKHP hanya sebagai pelengkap dari Status Akhir.
+      const fileByOrder = new Map();
+      (state.data.akhir || []).forEach(r => {
+        const key = normalizeKeyName(r.noOrder || '');
+        if (!key || key === '-') return;
+        if (r.fileSkhp && r.fileSkhp !== '-') {
+          fileByOrder.set(key, r.fileSkhp);
         }
-      };
-      (state.data.all || []).forEach(r => put(r.nomorOrder, { company:r.pemilik, status:r.statusPelayanan, sortDate:r.waktuInput, waktu:r.waktuInput, penera:r.namaPenera, nomorSkhp:r.nomorSkhp, source:'Status All' }));
-      (state.data.aktif || []).forEach(r => put(r.nomorOrder, { company:r.pemilikUttp, status:r.statusPelayanan, sortDate:r.waktuMulai, waktu:r.waktuMulai, penera:r.namaPenera, nomorSkhp:r.nomorSkhp, source:'Status Aktif' }));
-      (state.data.akhir || []).forEach(r => put(r.noOrder, { company:r.pemilik, status:r.statusSkhp || 'Selesai', sortDate:r.waktuSelesai || r.tanggalPeneraan, waktu:r.waktuSelesai || r.tanggalPeneraan, penera:r.namaPenera, nomorSkhp:'-', fileSkhp:r.fileSkhp, source:'Status Akhir' }));
-      // Prioritaskan waktu update terbaru untuk tiap nomor order.
-      return [...byOrder.values()].sort((a,b) => (parseDateParts(b.sortDate).timestamp || 0) - (parseDateParts(a.sortDate).timestamp || 0));
+      });
+
+      const latestByOrder = new Map();
+      allRowsBottomUp.forEach(r => {
+        const order = String(r.nomorOrder || '').trim();
+        const key = normalizeKeyName(order);
+        if (!key || key === '-' || key === 'no order1' || latestByOrder.has(key)) return;
+
+        latestByOrder.set(key, {
+          order,
+          company: r.pemilik || '-',
+          status: r.statusPelayanan || '-',
+          sortDate: r.waktuInput || '',
+          waktu: r.waktuInput || '-',
+          // normalizeAllRows mengambil namaPenera dari kolom J Status All.
+          penera: r.namaPenera || '-',
+          nomorSkhp: r.nomorSkhp || '-',
+          fileSkhp: fileByOrder.get(key) || '-',
+          source: 'Status All'
+        });
+      });
+
+      return [...latestByOrder.values()];
     }
 
     function trackingSkhpFileHtml(fileValue, order) {
@@ -2080,7 +2099,9 @@
             ]),
             waktuInput,
             namaPetugas,
-            namaPenera: pickField(r, ['nama penera', 'penera', 'col_9'], namaPetugas),
+            // Nama Penera wajib diambil dari kolom J (header: Nama Penera).
+            // Tidak menggunakan Nama Petugas sebagai fallback.
+            namaPenera: pickField(r, ['nama penera', 'col_9']),
             nomorSkhp: pickField(r, ['nomor skhp', 'no. skhp', 'col_11'])
           };
         })
