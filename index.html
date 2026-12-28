@@ -1619,7 +1619,7 @@
 
     function openInputPasswordModal(purpose = 'input') {
       toggleMobileSidebar(false);
-      passwordModalPurpose = purpose === 'rekap' ? 'rekap' : 'input';
+      passwordModalPurpose = ['rekap', 'statusAll'].includes(purpose) ? purpose : 'input';
       resetInputPasswordVisibility();
       const modal = document.getElementById('inputPasswordModal');
       const input = document.getElementById('inputFormPassword');
