@@ -269,16 +269,6 @@
         </button>
       </div>
 
-      <!-- Tombol Input Aktivitas dengan Proteksi Password -->
-      <div>
-        <button type="button"
-                onclick="openInputPasswordModal('input')"
-                class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 transition active:scale-[0.98]">
-          <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Input Aktivitas</span>
-        </button>
-      </div>
-
       <!-- Shortkey Links -->
       <nav class="space-y-1.5" aria-label="Shortkey Status Pelayanan">
         <p class="px-2.5 text-[10px] font-semibold uppercase tracking-wider theme-text-muted mb-2">Navigasi Status</p>
@@ -336,26 +326,14 @@
         </button>
       </div>
 
-      <!-- Quick Jump to Direct Sections -->
-      <div class="pt-3 border-t border-slate-800/60 space-y-1.5">
-        <p class="px-2.5 text-[10px] font-semibold uppercase tracking-wider theme-text-muted mb-2">Lompat Langsung</p>
-        <button type="button"
-                onclick="scrollToElementById('sectionScorecards')"
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium theme-text-muted hover:text-cyan-400 hover:bg-slate-800/30 transition">
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Kartu Skor &amp; Grafik</span>
-        </button>
-        <button type="button"
-                onclick="scrollToElementById('sectionScorecardAkhir')"
-                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium theme-text-muted hover:text-emerald-400 hover:bg-slate-800/30 transition">
-          <i data-lucide="award" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Kartu Skor Status Akhir</span>
-        </button>
-      </div>
     </div>
 
     <!-- Sidebar Footer Hint -->
     <div class="p-4 border-t border-slate-800/60 space-y-2.5">
+      <!-- Tombol Input Aktivitas dengan Proteksi Password -->
+      <button type="button" onclick="openInputPasswordModal('input')" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20 transition active:scale-[0.98]">
+        <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i><span>Input Aktivitas</span>
+      </button>
       <button id="sideNav-rekap-eksternal" type="button" onclick="openInputPasswordModal('rekap')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold theme-text-secondary hover:bg-violet-500/10 border border-violet-500/20 transition">
         <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0 text-violet-500"></i>
         <span>Rekap Aktivitas Kerja</span>
@@ -638,7 +616,7 @@
                 <input type="text"
                        id="searchAktif"
                        oninput="applyFiltersAktif()"
-                       placeholder="Cari Nomor Order, Pemilik UTTP, atau Nomor SKHP..."
+                       placeholder="Cari Nomor Order atau Pemilik UTTP..."
                        class="w-full pl-10 pr-4 py-2.5 rounded-xl theme-elevated border text-sm theme-text-primary focus:outline-none focus:border-cyan-500 transition" />
               </div>
 
@@ -1279,9 +1257,11 @@
 
   <script>
     const SPREADSHEET_ID = '1szsYQ3YYsUP7iF3HNHO_373RPNZVlOwRMl6Q8XXzYwc';
+    // Endpoint API terpusat; gunakan deployment Web App yang sama untuk GitHub dan Apps Script.
+    const DASHBOARD_API_URL = 'https://script.google.com/macros/s/AKfycbwJjcnEhEfw2CUOPNkf68GUF0TMZAVpC0f5J_Z9DhUExjjTdEbEgY7qLFm4auzgpQm2zA/exec';
     const EXTERNAL_ACTIVITY_SHEET_ID = '1Xisp7KH0kPS0E6srtpCkY66zrKAa0tyPBHzhimpkGL0';
     const externalActivityState = { headers: [], rows: [], page: 1, pageSize: 20, loaded: false, loading: false };
-    const INPUT_FORM_URL = 'https://script.google.com/macros/s/AKfycbyIMeXfnhC1lS21MucUyFjTJHJlJIQ-eRcdeuFXjT8dzOweIZ6W2KYsqroJKV-IRsdpVA/exec';
+    const INPUT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeIoO7dhuVfVHxyOa2cFSANW4OBcb8rPVt4NKaSs7q3XaNtJQ/viewform';
     const EXTERNAL_ACTIVITY_URL = 'https://script.google.com/macros/s/AKfycbyJnEa_MyVdml6GimIglmYYPD747o4ISsOLN4BpMGMloZWmFgGIPxTpiCAGmYrgSPzY/exec';
     let passwordModalPurpose = 'input';
     const INPUT_FORM_PASSWORD = 'uml72';
@@ -1464,29 +1444,66 @@
     }
 
     function trackingSkhpLatestRecords() {
-      const byOrder = new Map();
-      const put = (order, record) => {
+      // Semua informasi diambil dari Status All dengan membaca baris terbawah dahulu.
+      // Setiap order memiliki baris aktivitas terakhir, baris penerbitan SPT,
+      // dan baris penomoran SKHP yang dapat berbeda.
+      const allRowsBottomUp = [...(state.data.all || [])].sort((a, b) => {
+        const rowA = Number(a._idx ?? a._rowIndex ?? 0);
+        const rowB = Number(b._idx ?? b._rowIndex ?? 0);
+        return rowB - rowA;
+      });
+
+      // File SKHP tetap menjadi pelengkap dari Status Akhir.
+      const fileByOrder = new Map();
+      (state.data.akhir || []).forEach(r => {
+        const key = normalizeKeyName(r.noOrder || '');
+        if (!key || key === '-') return;
+        if (r.fileSkhp && r.fileSkhp !== '-') fileByOrder.set(key, { file: r.fileSkhp, tanggal: r.tanggalPeneraan || '-' });
+      });
+
+      const latestByOrder = new Map();
+      allRowsBottomUp.forEach(r => {
+        const order = String(r.nomorOrder || '').trim();
         const key = normalizeKeyName(order);
         if (!key || key === '-' || key === 'no order1') return;
-        const current = byOrder.get(key);
-        const stamp = parseDateParts(record.sortDate || '').timestamp || 0;
-        const oldStamp = current ? (parseDateParts(current.sortDate || '').timestamp || 0) : -1;
-        if (!current || stamp >= oldStamp) byOrder.set(key, { ...record, order, sortDate: record.sortDate || '' });
-        else {
-          // Lengkapi rekod terbaru dengan identitas/file dari sumber lain tanpa mengganti status terkini.
-          if ((!current.fileSkhp || current.fileSkhp === '-') && record.fileSkhp) current.fileSkhp = record.fileSkhp;
-          if ((!current.company || current.company === '-') && record.company) current.company = record.company;
-          if ((!current.nomorSkhp || current.nomorSkhp === '-') && record.nomorSkhp) current.nomorSkhp = record.nomorSkhp;
+
+        const kegiatan = normalizeKeyName(r.statusPelayanan || '');
+
+        // Baris pertama yang ditemukan dari bawah untuk setiap kegiatan adalah yang terbaru.
+        if (!latestByOrder.has(key)) {
+          latestByOrder.set(key, {
+            order,
+            company: r.pemilik || '-',
+            status: r.statusPelayanan || '-',
+            sortDate: r.waktuInput || '',
+            waktu: r.waktuInput || '-',
+            penera: '-',
+            nomorSkhp: '-',
+            fileSkhp: fileByOrder.get(key)?.file || '-',
+            tanggalPeneraan: fileByOrder.get(key)?.tanggal || '-',
+            source: 'Status All'
+          });
         }
-      };
-      (state.data.all || []).forEach(r => put(r.nomorOrder, { company:r.pemilik, status:r.statusPelayanan, sortDate:r.waktuInput, waktu:r.waktuInput, penera:r.namaPenera, nomorSkhp:r.nomorSkhp, source:'Status All' }));
-      (state.data.aktif || []).forEach(r => put(r.nomorOrder, { company:r.pemilikUttp, status:r.statusPelayanan, sortDate:r.waktuMulai, waktu:r.waktuMulai, penera:r.namaPenera, nomorSkhp:r.nomorSkhp, source:'Status Aktif' }));
-      (state.data.akhir || []).forEach(r => put(r.noOrder, { company:r.pemilik, status:r.statusSkhp || 'Selesai', sortDate:r.waktuSelesai || r.tanggalPeneraan, waktu:r.waktuSelesai || r.tanggalPeneraan, penera:r.namaPenera, nomorSkhp:'-', fileSkhp:r.fileSkhp, source:'Status Akhir' }));
-      // Prioritaskan waktu update terbaru untuk tiap nomor order.
-      return [...byOrder.values()].sort((a,b) => (parseDateParts(b.sortDate).timestamp || 0) - (parseDateParts(a.sortDate).timestamp || 0));
+
+        const record = latestByOrder.get(key);
+
+        // Nama Penera: kolom J (index 9), hanya dari aktivitas Penerbitan SPT Peneraan.
+        if (kegiatan === normalizeKeyName('penerbitan SPT Peneraan') && record.penera === '-') {
+          const namaPenera = String(r.namaPenera || '').trim();
+          if (namaPenera && namaPenera !== '-') record.penera = namaPenera;
+        }
+
+        // Nomor SKHP: kolom L (index 11), hanya dari aktivitas Penomoran SKHP.
+        if (kegiatan === normalizeKeyName('Penomoran SKHP') && record.nomorSkhp === '-') {
+          const nomorSkhp = String(r.nomorSkhp || '').trim();
+          if (nomorSkhp && nomorSkhp !== '-') record.nomorSkhp = nomorSkhp;
+        }
+      });
+
+      return [...latestByOrder.values()];
     }
 
-    function trackingSkhpFileHtml(fileValue, order) {
+    function trackingSkhpFileHtml(fileValue, order, tanggalPeneraan = '') {
       const raw = String(fileValue || '').trim();
       if (!raw || raw === '-') return '<span class="text-xs theme-text-muted">Belum tersedia</span>';
       const match = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
@@ -1494,7 +1511,27 @@
       if (match && match[1]) url = `https://drive.google.com/file/d/${match[1]}/view`;
       else if (/^https?:\/\//i.test(raw)) url = raw;
       if (!url) return `<span class="text-xs theme-text-muted" title="Nama file tercatat, tetapi tautan file tidak tersedia">File tercatat: ${escapeHtml(raw)} (tautan belum tersedia)</span>`;
-      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition"><i data-lucide="file-pdf" class="w-4 h-4"></i>Buka File SKHP</a>`;
+      return `<button type="button" onclick='openSkhpFileWithPassword(${JSON.stringify(url)}, ${JSON.stringify(String(tanggalPeneraan || ''))})' class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition"><i data-lucide="file-pdf" class="w-4 h-4"></i>Buka File SKHP</button>`;
+    }
+
+    // Gerbang akses dashboard: password DDMMYYYY dari Tanggal Peneraan.
+    // Pengamanan penuh tetap memerlukan PDF dienkripsi dengan password yang sama.
+    function skhpDatePassword(dateValue) {
+      const str = String(dateValue || '').trim();
+      let m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (m) return m[1].padStart(2, '0') + m[2].padStart(2, '0') + m[3];
+      m = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (m) return m[3].padStart(2, '0') + m[2].padStart(2, '0') + m[1];
+      return '';
+    }
+
+    function openSkhpFileWithPassword(url, tanggalPeneraan) {
+      const expected = skhpDatePassword(tanggalPeneraan);
+      if (!expected) { alert('Tanggal Peneraan belum tersedia. File SKHP tidak dapat dibuka melalui dashboard.'); return; }
+      const entered = window.prompt('Masukkan password SKHP (8 digit tanggal peneraan: DDMMYYYY).');
+      if (entered === null) return;
+      if (String(entered).trim() !== expected) { alert('Password salah. Periksa kembali tanggal peneraan.'); return; }
+      window.open(url, '_blank', 'noopener');
     }
 
     function searchTrackingSkhp() {
@@ -1519,8 +1556,8 @@
             <span class="self-start inline-flex px-2.5 py-1 rounded-lg text-[10px] font-semibold border bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/30">${escapeHtml(r.source || 'Riwayat Pelayanan')}</span>
           </div>
           <div class="rounded-lg theme-subtle p-3"><p class="text-[10px] uppercase tracking-wider theme-text-muted mb-1">Status Terakhir</p><div>${getStatusBadgeHtml(r.status || 'Belum ada status')}</div><p class="text-[11px] theme-text-muted mt-2">Pembaruan: ${escapeHtml(r.waktu || '-')}</p></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div><span class="theme-text-muted">Nama Penera</span><p class="theme-text-primary font-medium mt-0.5">${escapeHtml(r.penera || '-')}</p></div><div><span class="theme-text-muted">Nomor SKHP</span><p class="theme-text-primary font-medium mt-0.5">${escapeHtml(r.nomorSkhp || '-')}</p></div></div>
-          <div class="pt-2 border-t theme-border flex flex-wrap items-center justify-between gap-2"><span class="text-xs theme-text-muted">Dokumen SKHP</span>${trackingSkhpFileHtml(r.fileSkhp, r.order)}</div>
+          <div class="text-xs"><span class="theme-text-muted">Nama Penera</span><p class="theme-text-primary font-medium mt-0.5">${escapeHtml(r.penera || '-')}</p></div>
+          <div class="pt-2 border-t theme-border flex flex-wrap items-center justify-between gap-2"><span class="text-xs theme-text-muted">Dokumen SKHP</span>${trackingSkhpFileHtml(r.fileSkhp, r.order, r.tanggalPeneraan)}</div>
         </article>`).join('');
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
@@ -1710,51 +1747,15 @@
       return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${iconHtml}<span>${escapeHtml(s)}</span></span>`;
     }
 
-    function renderFileSkhpAction(fileVal, noOrder = '') {
+    function renderFileSkhpAction(fileVal, noOrder = '', tanggalPeneraan = '') {
       const raw = String(fileVal || '').trim();
-      if (!raw || raw === '-') {
-        return '<span class="text-xs theme-text-muted">-</span>';
-      }
-
-      let openUrl = '';
-      const isHttp = /^https?:\/\//i.test(raw);
-      const driveMatch = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-
-      if (driveMatch && driveMatch[1]) {
-        const fileId = driveMatch[1];
-        openUrl = `https://drive.google.com/file/d/${fileId}/view`;
-      } else if (isHttp) {
-        openUrl = raw;
-      }
-
-      if (openUrl) {
-        return `
-          <div class="inline-flex items-center gap-1.5">
-            <a href="${escapeHtml(openUrl)}"
-               target="_blank"
-               rel="noopener noreferrer"
-               title="Buka File (${escapeHtml(raw)})"
-               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
-              <i data-lucide="external-link" class="w-3 h-3"></i>
-              <span>Buka</span>
-            </a>
-          </div>
-        `;
-      }
-
-      const safeFileName = escapeHtml(raw);
-      const safeOrder = escapeHtml(noOrder || 'SKHP');
-      return `
-        <div class="inline-flex items-center gap-1.5">
-          <button type="button"
-                  onclick="handleLocalSkhpFile('${safeFileName}', '${safeOrder}', 'open')"
-                  title="Buka ${safeFileName}"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition">
-            <i data-lucide="external-link" class="w-3 h-3"></i>
-            <span>Buka</span>
-          </button>
-        </div>
-      `;
+      if (!raw || raw === '-') return '<span class="text-xs theme-text-muted">-</span>';
+      const match = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      let url = '';
+      if (match && match[1]) url = `https://drive.google.com/file/d/${match[1]}/view`;
+      else if (/^https?:\/\//i.test(raw)) url = raw;
+      if (!url) return `<span class="text-xs theme-text-muted">File tercatat: ${escapeHtml(raw)} (tautan belum tersedia)</span>`;
+      return `<button type="button" onclick='openSkhpFileWithPassword(${JSON.stringify(url)}, ${JSON.stringify(String(tanggalPeneraan || ''))})' title="Buka file SKHP" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition"><i data-lucide="external-link" class="w-3 h-3"></i><span>Buka</span></button>`;
     }
 
     function handleLocalSkhpFile(fileName, noOrder, mode) {
@@ -1812,6 +1813,38 @@
           clearTimeout(timer);
           reject(e);
         }
+      });
+    }
+
+    // GitHub Pages memanggil backend Apps Script yang sama melalui JSONP.
+    // Ini menghindari pembacaan GViz langsung yang dapat berbeda format/aksesnya.
+    function fetchAllViaJsonp() {
+      return new Promise((resolve, reject) => {
+        const callbackName = `__dashboardDataCallback_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => finish(new Error('Timeout mengambil data dari Apps Script (20 detik)')), 20000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          script.remove();
+          try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+        }
+        function finish(error, payload) {
+          cleanup();
+          if (error) return reject(error);
+          if (!payload || payload.success !== true) {
+            return reject(new Error((payload && payload.error) || 'API Apps Script mengembalikan data tidak valid'));
+          }
+          if (!Array.isArray(payload.aktif) || !Array.isArray(payload.all) || !Array.isArray(payload.akhir)) {
+            return reject(new Error('Struktur data API tidak lengkap (aktif/all/akhir)'));
+          }
+          resolve(payload);
+        }
+
+        window[callbackName] = payload => finish(null, payload);
+        script.onerror = () => finish(new Error('Tidak dapat mengakses endpoint Apps Script. Periksa deployment dan izin akses Web App.'));
+        script.src = `${DASHBOARD_API_URL}?action=dashboardData&callback=${encodeURIComponent(callbackName)}&_=${Date.now()}`;
+        document.head.appendChild(script);
       });
     }
 
@@ -2046,7 +2079,9 @@
             ]),
             waktuInput,
             namaPetugas,
-            namaPenera: pickField(r, ['nama penera', 'penera', 'col_9'], namaPetugas),
+            // Nama Penera wajib diambil dari kolom J (header: Nama Penera).
+            // Tidak menggunakan Nama Petugas sebagai fallback.
+            namaPenera: pickField(r, ['nama penera', 'col_9']),
             nomorSkhp: pickField(r, ['nomor skhp', 'no. skhp', 'col_11'])
           };
         })
@@ -2119,7 +2154,7 @@
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-dot"></span> Live Terhubung';
         } else {
           badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/30';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Simulasi Offline';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Data Tidak Terhubung';
         }
       }
 
@@ -2130,8 +2165,8 @@
           banner.classList.remove('hidden');
           banner.className = 'rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 transition-all';
           if (bannerIconWrap) bannerIconWrap.className = 'p-2 rounded-xl shrink-0 mt-0.5 bg-amber-500/20 text-amber-500';
-          if (bannerTitle) bannerTitle.textContent = 'Menampilkan Data Simulasi Lokal';
-          if (bannerMessage) bannerMessage.textContent = message || 'Koneksi langsung ke Google Sheets dibatasi atau offline. Dashboard menampilkan contoh data operasional.';
+          if (bannerTitle) bannerTitle.textContent = 'Koneksi Data Bermasalah';
+          if (bannerMessage) bannerMessage.textContent = message || 'Data belum berhasil diambil dari server. Periksa koneksi atau konfigurasi API.';
         }
       }
     }
@@ -2143,41 +2178,23 @@
       if (refreshIcon) refreshIcon.classList.add('animate-spin');
 
       try {
-        if (isGoogleAppsScriptEnv()) {
-          try {
-            const payload = await fetchAllViaAppsScript();
-            state.data.aktif = normalizeAktifRows(payload.aktif || []);
-            state.data.all = normalizeAllRows(payload.all || []);
-            state.data.akhir = normalizeAkhirRows(payload.akhir || []);
-            setConnectionStatus(true);
-          } catch (gasErr) {
-            const [rawAktif, rawAll, rawAkhir] = await Promise.all([
-              fetchSheetRows(SHEET_NAMES.aktif),
-              fetchSheetRows(SHEET_NAMES.all),
-              fetchSheetRows(SHEET_NAMES.akhir)
-            ]);
-            state.data.aktif = normalizeAktifRows(rawAktif);
-            state.data.all = normalizeAllRows(rawAll);
-            state.data.akhir = normalizeAkhirRows(rawAkhir);
-            setConnectionStatus(true);
-          }
-        } else {
-          const [rawAktif, rawAll, rawAkhir] = await Promise.all([
-            fetchSheetRows(SHEET_NAMES.aktif),
-            fetchSheetRows(SHEET_NAMES.all),
-            fetchSheetRows(SHEET_NAMES.akhir)
-          ]);
-          state.data.aktif = normalizeAktifRows(rawAktif);
-          state.data.all = normalizeAllRows(rawAll);
-          state.data.akhir = normalizeAkhirRows(rawAkhir);
-          setConnectionStatus(true);
+        // Di dalam Apps Script gunakan fungsi server lokal; di GitHub gunakan endpoint JSONP.
+        // Keduanya menjalankan getDashboardData() dan readSheetAsObjects() yang sama.
+        const payload = isGoogleAppsScriptEnv()
+          ? await fetchAllViaAppsScript()
+          : await fetchAllViaJsonp();
+
+        if (!payload || payload.success !== true) {
+          throw new Error((payload && payload.error) || 'Server tidak mengembalikan data yang valid');
         }
+
+        state.data.aktif = normalizeAktifRows(payload.aktif);
+        state.data.all = normalizeAllRows(payload.all);
+        state.data.akhir = normalizeAkhirRows(payload.akhir);
+        setConnectionStatus(true);
       } catch (err) {
-        if (!state.data.aktif.length) {
-          applyFallbackDataset(`Gagal memuat Google Sheets (${err.message}). Menampilkan data cadangan lokal.`);
-        } else {
-          setConnectionStatus(false, `Sinkronisasi tertunda (${err.message}). Menampilkan data terakhir.`);
-        }
+        // Jangan mengganti kegagalan koneksi dengan data contoh karena akan tampak seperti data asli.
+        setConnectionStatus(false, `Gagal sinkronisasi: ${err.message}. Data terakhir yang berhasil dimuat tetap dipertahankan.`);
       } finally {
         const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         const lastEl = document.getElementById('lastUpdatedText');
@@ -2710,7 +2727,7 @@
             <td class="py-3.5 px-5 font-medium theme-text-primary text-left">${escapeHtml(item.pemilik)}</td>
             <td class="py-3.5 px-5 theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.namaPenera)}</td>
             <td class="py-3.5 px-5 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.tanggalPeneraan)}</td>
-            <td class="py-3.5 px-5 text-left whitespace-nowrap">${renderFileSkhpAction(item.fileSkhp, item.noOrder)}</td>
+            <td class="py-3.5 px-5 text-left whitespace-nowrap">${renderFileSkhpAction(item.fileSkhp, item.noOrder, item.tanggalPeneraan)}</td>
             <td class="py-3.5 px-5 text-left whitespace-nowrap">${getStatusBadgeHtml(item.statusSkhp)}</td>
             <td class="py-3.5 px-5 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.waktuSelesai)}</td>
           </tr>
@@ -2763,7 +2780,7 @@
             <td class="py-3 px-4 font-medium theme-text-primary text-left">${escapeHtml(item.pemilik)}</td>
             <td class="py-3 px-4 theme-text-secondary text-left whitespace-nowrap">${escapeHtml(item.namaPenera)}</td>
             <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.tanggalPeneraan)}</td>
-            <td class="py-3 px-4 text-left whitespace-nowrap">${renderFileSkhpAction(item.fileSkhp, item.noOrder)}</td>
+            <td class="py-3 px-4 text-left whitespace-nowrap">${renderFileSkhpAction(item.fileSkhp, item.noOrder, item.tanggalPeneraan)}</td>
             <td class="py-3 px-4 text-left whitespace-nowrap">${getStatusBadgeHtml(item.statusSkhp)}</td>
             <td class="py-3 px-4 font-mono text-xs theme-text-muted text-left whitespace-nowrap">${escapeHtml(item.waktuSelesai)}</td>
           </tr>
