@@ -1453,19 +1453,59 @@
         return rowB - rowA;
       });
 
-      // Tanggal Peneraan dan tautan SKHP diambil dari Status Akhir
-      // berdasarkan No. Order yang sama. Tanggal tetap disimpan meskipun
-      // kolom File SKHP kosong, agar password tidak bergantung pada tautan file.
+      // Status Akhir: ambil tanggal berdasarkan No. Order, dengan fallback
+      // langsung ke nama header/kolom agar tetap terbaca pada variasi payload.
+      const orderMatchKey = value => String(value || '')
+        .toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+
+      const normalizeSkhpDate = value => {
+        let str = String(value ?? '').trim();
+        if (!str || str === '-') return '';
+
+        // Format Apps Script / Google Sheets: DD/MM/YYYY atau DD-MM-YYYY.
+        let m = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+        if (m) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`;
+
+        // Format YYYY-MM-DD / YYYY/MM/DD.
+        m = str.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+        if (m) return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[1]}`;
+
+        // Format serialisasi tanggal Google Visualization: Date(YYYY,M,D).
+        m = str.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})/i);
+        if (m) return `${m[3].padStart(2, '0')}/${String(Number(m[2]) + 1).padStart(2, '0')}/${m[1]}`;
+
+        // Nilai numerik serial tanggal Google Sheets (hari sejak 30-12-1899).
+        if (/^\d{5}(?:\.\d+)?$/.test(str)) {
+          const d = new Date(Date.UTC(1899, 11, 30) + Number(str) * 86400000);
+          if (!Number.isNaN(d.getTime())) {
+            return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+          }
+        }
+        return str;
+      };
+
       const statusAkhirByOrder = new Map();
       (state.data.akhir || []).forEach(r => {
-        const key = normalizeKeyName(r.noOrder || '');
+        const rawOrder = [r.noOrder, r.nomorOrder, r['no. order1'], r.col_0]
+          .find(v => v !== undefined && v !== null && String(v).trim() && String(v).trim() !== '-') || '';
+        const key = orderMatchKey(rawOrder);
         if (!key || key === '-') return;
 
         const current = statusAkhirByOrder.get(key) || { file: '-', tanggal: '-' };
-        const tanggal = String(r.tanggalPeneraan || '').trim();
-        const file = String(r.fileSkhp || '').trim();
+        let rawTanggal = [r.tanggalPeneraan, r['tanggal peneraan'], r['tgl peneraan'], r.col_7]
+          .find(v => v !== undefined && v !== null && String(v).trim() && String(v).trim() !== '-') || '';
+        if (!rawTanggal) {
+          const dateKey = Object.keys(r || {}).find(k => {
+            const nk = normalizeKeyName(k);
+            return nk.includes('tanggal peneraan') || nk.includes('tgl peneraan');
+          });
+          if (dateKey) rawTanggal = r[dateKey];
+        }
+        const tanggal = normalizeSkhpDate(rawTanggal);
+        const rawFile = [r.fileSkhp, r['file skhp'], r.col_9]
+          .find(v => v !== undefined && v !== null && String(v).trim() && String(v).trim() !== '-') || '';
+        const file = String(rawFile).trim();
 
-        // Pertahankan tanggal/file valid terakhir yang ditemukan untuk nomor order ini.
         if (tanggal && tanggal !== '-') current.tanggal = tanggal;
         if (file && file !== '-') current.file = file;
         statusAkhirByOrder.set(key, current);
@@ -1474,8 +1514,8 @@
       const latestByOrder = new Map();
       allRowsBottomUp.forEach(r => {
         const order = String(r.nomorOrder || '').trim();
-        const key = normalizeKeyName(order);
-        if (!key || key === '-' || key === 'no order1') return;
+        const key = orderMatchKey(order);
+        if (!key || key === '-' || key === 'NOORDER1') return;
 
         const kegiatan = normalizeKeyName(r.statusPelayanan || '');
 
@@ -1528,10 +1568,12 @@
     // Pengamanan penuh tetap memerlukan PDF dienkripsi dengan password yang sama.
     function skhpDatePassword(dateValue) {
       const str = String(dateValue || '').trim();
-      let m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      let m = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
       if (m) return m[1].padStart(2, '0') + m[2].padStart(2, '0') + m[3];
-      m = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      m = str.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
       if (m) return m[3].padStart(2, '0') + m[2].padStart(2, '0') + m[1];
+      m = str.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})/i);
+      if (m) return m[3].padStart(2, '0') + String(Number(m[2]) + 1).padStart(2, '0') + m[1];
       return '';
     }
 
