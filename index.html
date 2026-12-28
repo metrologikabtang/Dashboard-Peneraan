@@ -1047,6 +1047,16 @@
                       class="px-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
                 <option value="">Semua Bulan</option>
               </select>
+
+              <select id="directAkhirPageSize"
+                      onchange="changeDirectAkhirPageSize()"
+                      aria-label="Jumlah baris tabel Status Akhir"
+                      class="px-3.5 py-2 rounded-xl theme-elevated border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-emerald-500 transition">
+                <option value="25">25 baris</option>
+                <option value="50">50 baris</option>
+                <option value="100">100 baris</option>
+                <option value="all">All</option>
+              </select>
             </div>
           </div>
 
@@ -1066,6 +1076,7 @@
               <tbody id="tbodyDirectAkhir" class="divide-y divide-slate-800/80 text-sm"></tbody>
             </table>
           </div>
+          <div id="directAkhirPagination" class="px-4 py-3.5 border-t theme-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs theme-text-muted"></div>
         </div>
       </div>
 
@@ -1418,7 +1429,8 @@
       pagination: {
         aktif: { page: 1, perPage: 15 },
         all: { page: 1, perPage: 10 },
-        akhir: { page: 1, perPage: 10 }
+        akhir: { page: 1, perPage: 10 },
+        directAkhir: { page: 1, perPage: 25, all: false }
       },
       charts: {
         aktif: null,
@@ -2367,9 +2379,8 @@
       const bulan = document.getElementById('filterScorecardAkhirBulan')?.value || '';
 
       const filtered = akhir.filter(item => {
-        const parts = parseDateParts(item.waktuSelesai).year
-          ? parseDateParts(item.waktuSelesai)
-          : parseDateParts(item.tanggalPeneraan);
+        // Filter kartu skor sepenuhnya menggunakan kolom Tanggal Peneraan.
+        const parts = parseDateParts(item.tanggalPeneraan);
         const matchTahun = !tahun || parts.year === tahun;
         const matchBulan = !bulan || parts.month === bulan;
         return matchTahun && matchBulan;
@@ -2789,7 +2800,8 @@
       applyFiltersAkhir();
     }
 
-    function applyDirectAkhirFilters() {
+    function applyDirectAkhirFilters(resetPage = true) {
+      if (resetPage) state.pagination.directAkhir.page = 1;
       const q = (document.getElementById('searchDirectAkhir')?.value || '').toLowerCase().trim();
       const tahun = document.getElementById('filterDirectAkhirTahun')?.value || '';
       const bulan = document.getElementById('filterDirectAkhirBulan')?.value || '';
@@ -2807,11 +2819,17 @@
 
       const showEl = document.getElementById('directAkhirShowingCount');
       const totalEl = document.getElementById('directAkhirTotalCount');
-      const directAkhirRows = state.filtered.directAkhir.slice(0, 10);
-      if (showEl) showEl.textContent = directAkhirRows.length;
-      if (totalEl) totalEl.textContent = state.data.akhir.length;
-
       const tbody = document.getElementById('tbodyDirectAkhir');
+      const pageState = state.pagination.directAkhir;
+      const total = state.filtered.directAkhir.length;
+      const perPage = pageState.all ? Math.max(total, 1) : pageState.perPage;
+      const totalPages = Math.max(1, Math.ceil(total / perPage));
+      if (pageState.page > totalPages) pageState.page = totalPages;
+      const start = (pageState.page - 1) * perPage;
+      const directAkhirRows = state.filtered.directAkhir.slice(start, start + perPage);
+
+      if (showEl) showEl.textContent = directAkhirRows.length;
+      if (totalEl) totalEl.textContent = total;
       if (!tbody) return;
       if (!directAkhirRows.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-left theme-text-muted">Tidak ada data status akhir.</td></tr>';
@@ -2828,7 +2846,33 @@
           </tr>
         `).join('');
       }
+
+      const paginationEl = document.getElementById('directAkhirPagination');
+      if (paginationEl) {
+        paginationEl.innerHTML = `
+          <span>Menampilkan ${total ? start + 1 : 0}–${Math.min(start + directAkhirRows.length, total)} dari ${total} data</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" ${pageState.page <= 1 || pageState.all ? 'disabled' : ''} onclick="changeDirectAkhirPage(${pageState.page - 1})" class="px-3 py-1.5 rounded-lg theme-elevated border theme-text-primary disabled:opacity-40 transition">Sebelumnya</button>
+            <span class="px-2">Halaman ${pageState.page} / ${totalPages}</span>
+            <button type="button" ${pageState.page >= totalPages || pageState.all ? 'disabled' : ''} onclick="changeDirectAkhirPage(${pageState.page + 1})" class="px-3 py-1.5 rounded-lg theme-elevated border theme-text-primary disabled:opacity-40 transition">Berikutnya</button>
+          </div>`;
+      }
       if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function changeDirectAkhirPage(newPage) {
+      state.pagination.directAkhir.page = Math.max(1, Number(newPage) || 1);
+      applyDirectAkhirFilters(false);
+    }
+
+    function changeDirectAkhirPageSize() {
+      const value = document.getElementById('directAkhirPageSize')?.value || '25';
+      state.pagination.directAkhir.all = value === 'all';
+      if (!state.pagination.directAkhir.all) {
+        state.pagination.directAkhir.perPage = Math.max(1, Number(value) || 25);
+      }
+      state.pagination.directAkhir.page = 1;
+      applyDirectAkhirFilters(false);
     }
 
     function resetDirectAkhirFilters() {
