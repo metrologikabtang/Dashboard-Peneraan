@@ -1453,12 +1453,22 @@
         return rowB - rowA;
       });
 
-      // File SKHP tetap menjadi pelengkap dari Status Akhir.
-      const fileByOrder = new Map();
+      // Tanggal Peneraan dan tautan SKHP diambil dari Status Akhir
+      // berdasarkan No. Order yang sama. Tanggal tetap disimpan meskipun
+      // kolom File SKHP kosong, agar password tidak bergantung pada tautan file.
+      const statusAkhirByOrder = new Map();
       (state.data.akhir || []).forEach(r => {
         const key = normalizeKeyName(r.noOrder || '');
         if (!key || key === '-') return;
-        if (r.fileSkhp && r.fileSkhp !== '-') fileByOrder.set(key, { file: r.fileSkhp, tanggal: r.tanggalPeneraan || '-' });
+
+        const current = statusAkhirByOrder.get(key) || { file: '-', tanggal: '-' };
+        const tanggal = String(r.tanggalPeneraan || '').trim();
+        const file = String(r.fileSkhp || '').trim();
+
+        // Pertahankan tanggal/file valid terakhir yang ditemukan untuk nomor order ini.
+        if (tanggal && tanggal !== '-') current.tanggal = tanggal;
+        if (file && file !== '-') current.file = file;
+        statusAkhirByOrder.set(key, current);
       });
 
       const latestByOrder = new Map();
@@ -1479,8 +1489,8 @@
             waktu: r.waktuInput || '-',
             penera: '-',
             nomorSkhp: '-',
-            fileSkhp: fileByOrder.get(key)?.file || '-',
-            tanggalPeneraan: fileByOrder.get(key)?.tanggal || '-',
+            fileSkhp: statusAkhirByOrder.get(key)?.file || '-',
+            tanggalPeneraan: statusAkhirByOrder.get(key)?.tanggal || '-',
             source: 'Status All'
           });
         }
