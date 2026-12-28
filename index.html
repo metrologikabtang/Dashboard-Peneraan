@@ -303,7 +303,7 @@
 
         <button id="sideNav-all"
                 type="button"
-                onclick="navigateToStatusShortcut('all')"
+                onclick="requestStatusAllAccess()"
                 class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition theme-text-secondary hover:bg-slate-800/40 border border-transparent">
           <span class="flex items-center gap-2.5">
             <i data-lucide="history" class="w-4 h-4 text-indigo-500 shrink-0"></i>
@@ -566,7 +566,7 @@
 
           <button id="tabBtn-all"
                   type="button"
-                  onclick="switchTab('all')"
+                  onclick="requestStatusAllAccess()"
                   role="tab"
                   aria-selected="false"
                   class="tab-btn flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition theme-text-muted border border-transparent">
@@ -1070,7 +1070,7 @@
       </div>
 
       <!-- Tabel Status All -->
-      <div id="directTableAllSection" class="space-y-4 scroll-mt-28">
+      <div id="directTableAllSection" class="space-y-4 scroll-mt-28" style="display:none">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2 h-6 rounded-full bg-gradient-to-b from-indigo-400 to-purple-500"></span>
@@ -1264,6 +1264,7 @@
     const INPUT_FORM_URL = 'https://script.google.com/macros/s/AKfycbyIMeXfnhC1lS21MucUyFjTJHJlJIQ-eRcdeuFXjT8dzOweIZ6W2KYsqroJKV-IRsdpVA/exec';
     const EXTERNAL_ACTIVITY_URL = 'https://script.google.com/macros/s/AKfycbyJnEa_MyVdml6GimIglmYYPD747o4ISsOLN4BpMGMloZWmFgGIPxTpiCAGmYrgSPzY/exec';
     let passwordModalPurpose = 'input';
+    let statusAllUnlocked = false;
     const INPUT_FORM_PASSWORD = 'uml72';
     const SHEET_NAMES = {
       aktif: 'Status Aktif',
@@ -1627,9 +1628,10 @@
       const description = document.getElementById('inputPasswordDescription');
       const submitText = document.getElementById('inputPasswordSubmitText');
       const isRekap = passwordModalPurpose === 'rekap';
-      if (title) title.textContent = isRekap ? 'Akses Rekap Aktivitas Kerja' : 'Akses Input Aktivitas';
-      if (description) description.textContent = isRekap ? 'Masukkan password untuk membuka Rekap Aktivitas Kerja' : 'Masukkan password untuk membuka form Input Aktivitas';
-      if (submitText) submitText.textContent = isRekap ? 'Buka Rekap' : 'Buka Form';
+      const isStatusAll = passwordModalPurpose === 'statusAll';
+      if (title) title.textContent = isStatusAll ? 'Akses Status All' : (isRekap ? 'Akses Rekap Aktivitas Kerja' : 'Akses Input Aktivitas');
+      if (description) description.textContent = isStatusAll ? 'Masukkan password untuk melihat data Status All' : (isRekap ? 'Masukkan password untuk membuka Rekap Aktivitas Kerja' : 'Masukkan password untuk membuka form Input Aktivitas');
+      if (submitText) submitText.textContent = isStatusAll ? 'Buka Status All' : (isRekap ? 'Buka Rekap' : 'Buka Form');
       if (errEl) errEl.classList.add('hidden');
       if (input) {
         input.value = '';
@@ -1665,6 +1667,14 @@
       const entered = (input && input.value || '').trim();
 
       if (entered === INPUT_FORM_PASSWORD) {
+        if (passwordModalPurpose === 'statusAll') {
+          statusAllUnlocked = true;
+          const directAll = document.getElementById('directTableAllSection');
+          if (directAll) directAll.style.display = '';
+          closeInputPasswordModal();
+          showStatusPage('all');
+          return;
+        }
         const destination = passwordModalPurpose === 'rekap' ? EXTERNAL_ACTIVITY_URL : INPUT_FORM_URL;
         // Buka tab kosong langsung dari aksi submit agar tidak dianggap popup otomatis.
         const targetWindow = window.open('about:blank', '_blank');
@@ -3006,7 +3016,16 @@
       externalActivityState.page = 1; renderExternalActivityTable();
     }
 
-    function switchTab(tabKey) { showStatusPage(tabKey); }
+    function switchTab(tabKey) {
+      if (tabKey === 'all') return requestStatusAllAccess();
+      showStatusPage(tabKey);
+    }
+
+    function requestStatusAllAccess() {
+      if (statusAllUnlocked) { showStatusPage('all'); return; }
+      openInputPasswordModal('statusAll');
+    }
+
 
 
     function setupSeparateStatusPages() {
@@ -3042,6 +3061,7 @@
     }
 
     function navigateToStatusShortcut(tabKey) {
+      if (tabKey === 'all') return requestStatusAllAccess();
       showStatusPage(tabKey);
     }
 
