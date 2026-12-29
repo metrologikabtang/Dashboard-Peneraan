@@ -1173,11 +1173,6 @@
       <p class="text-xs theme-text-muted">Sumber: Google Sheets <span class="font-mono">1Xisp7KH0kPS0E6srtpCkY66zrKAa0tyPBHzhimpkGL0</span>. Pastikan akses umum diatur menjadi “Siapa saja yang memiliki link — Pelihat”.</p>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="pt-4 pb-8 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-xs theme-text-muted">
-      <p>Dashboard Monitoring Status Pelayanan Kemetrologian &bull; Terintegrasi Google Sheets &amp; Apps Script</p>
-      <p id="dataSourceFooter" class="font-mono">ID Sheet: 1szsYQ3YYsUP7iF3HNHO_373RPNZVlOwRMl6Q8XXzYwc</p>
-    </footer>
   </main>
   </div>
 
@@ -1444,7 +1439,7 @@
       const modal = document.getElementById('trackingSkhpModal');
       const input = document.getElementById('trackingSkhpQuery');
       const results = document.getElementById('trackingSkhpResults');
-      if (results) results.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan nama perusahaan atau nomor order untuk memulai pencarian.</div>';
+      if (results) results.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan Nomor Order untuk Memulai Pencarian</div>';
       if (input) input.value = '';
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
       setTimeout(() => input?.focus(), 60);
