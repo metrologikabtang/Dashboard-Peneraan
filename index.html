@@ -282,7 +282,7 @@
         <span class="h-px flex-1 bg-slate-700"></span>atau<span class="h-px flex-1 bg-slate-700"></span>
       </div>
 
-      <button type="button" onclick="openTrackingSkhpModal()"
+      <button type="button" onclick="openTrackingSkhpModal('outside')"
         class="mx-auto flex w-full max-w-sm items-center justify-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-3 text-sm font-bold text-cyan-300 transition hover:bg-cyan-400/20">
         <i data-lucide="search-check" class="h-4 w-4"></i>Tracking SKHP
       </button>
@@ -371,7 +371,7 @@
 
       <!-- Tracking SKHP -->
       <div class="pt-2">
-        <button id="sideNav-tracking-skhp" type="button" onclick="openTrackingSkhpModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold theme-text-secondary hover:bg-cyan-500/10 border border-cyan-500/20 transition">
+        <button id="sideNav-tracking-skhp" type="button" onclick="openTrackingSkhpModal('inside')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold theme-text-secondary hover:bg-cyan-500/10 border border-cyan-500/20 transition">
           <i data-lucide="search-check" class="w-4 h-4 shrink-0 text-cyan-500"></i>
           <span>Tracking SKHP</span>
           <span class="ml-auto text-[10px] theme-text-muted">Cari</span>
@@ -1239,7 +1239,7 @@
         <button type="button" onclick="closeTrackingSkhpModal()" class="p-2 rounded-lg theme-elevated theme-text-muted border" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-4">
-        <label for="trackingSkhpQuery" class="block text-xs font-semibold theme-text-secondary">Nomor Order</label>
+        <label id="trackingSkhpQueryLabel" for="trackingSkhpQuery" class="block text-xs font-semibold theme-text-secondary">Nomor Order</label>
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="trackingSkhpQuery" type="search" autocomplete="off" oninput="searchTrackingSkhp()" onkeydown="if(event.key==='Escape') closeTrackingSkhpModal()" placeholder="Masukkan nomor order" class="flex-1 min-w-0 rounded-xl px-4 py-3 theme-input border text-sm theme-text-primary focus:outline-none focus:border-cyan-500" />
           <button type="button" onclick="searchTrackingSkhp()" class="px-4 py-3 rounded-xl text-sm font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition"><i data-lucide="search" class="w-4 h-4 inline mr-1"></i>Cari</button>
@@ -1484,12 +1484,24 @@
       }
     };
 
-    function openTrackingSkhpModal() {
+    let trackingSkhpMode = 'outside';
+
+    function openTrackingSkhpModal(mode = 'inside') {
       toggleMobileSidebar(false);
+      trackingSkhpMode = mode === 'outside' ? 'outside' : 'inside';
       const modal = document.getElementById('trackingSkhpModal');
       const input = document.getElementById('trackingSkhpQuery');
+      const label = document.getElementById('trackingSkhpQueryLabel');
       const results = document.getElementById('trackingSkhpResults');
-      if (results) results.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan Nomor Order untuk Memulai Pencarian</div>';
+      if (trackingSkhpMode === 'outside') {
+        if (label) label.textContent = 'Nomor Order';
+        if (input) input.placeholder = 'Masukkan nomor order secara lengkap';
+        if (results) results.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan Nomor Order untuk Memulai Pencarian</div>';
+      } else {
+        if (label) label.textContent = 'Nama Pemilik atau Nomor Order';
+        if (input) input.placeholder = 'Ketik nama pemilik atau sebagian nomor order';
+        if (results) results.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan nama pemilik atau nomor order untuk memulai pencarian</div>';
+      }
       if (input) input.value = '';
       if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
       setTimeout(() => input?.focus(), 60);
@@ -1628,22 +1640,48 @@
       const input = document.getElementById('trackingSkhpQuery');
       const container = document.getElementById('trackingSkhpResults');
       if (!container) return;
-      const q = String(input?.value || '').trim().toLocaleUpperCase('id-ID').replace(/\s+/g, ' ');
+      const rawQuery = String(input?.value || '').trim();
+      const q = rawQuery.toLocaleUpperCase('id-ID').replace(/\s+/g, ' ');
       if (!q) {
         container.innerHTML = '';
         return;
       }
-      // Harus cocok persis dengan nomor order. Tanda baca dan karakter pembeda dipertahankan.
-      const matches = trackingSkhpLatestRecords().filter(r =>
-        String(r.order || '').trim().toLocaleUpperCase('id-ID').replace(/\s+/g, ' ') === q
-      );
+
+      const records = trackingSkhpLatestRecords();
+      let matches = [];
+      if (trackingSkhpMode === 'outside') {
+        // Akses dari halaman awal: nomor order wajib sama persis seperti data sumber.
+        matches = records.filter(r =>
+          String(r.order || '').trim().toLocaleUpperCase('id-ID').replace(/\s+/g, ' ') === q
+        );
+      } else {
+        // Akses dari dalam dashboard: pencarian parsial pada nama pemilik maupun nomor order.
+        // Normalisasi mengabaikan spasi/tanda baca sehingga pengguna tidak perlu mengetik persis.
+        const normalizeSearch = value => String(value || '')
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLocaleUpperCase('id-ID')
+          .replace(/[^A-Z0-9]/g, '');
+        const needle = normalizeSearch(rawQuery);
+        if (needle.length < 2) {
+          container.innerHTML = '<div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-center text-xs theme-text-muted">Masukkan minimal 2 karakter untuk pencarian.</div>';
+          return;
+        }
+        matches = records.filter(r =>
+          normalizeSearch(r.order).includes(needle) || normalizeSearch(r.company).includes(needle)
+        );
+      }
+
       if (!matches.length) {
-        container.innerHTML = '<div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center"><i data-lucide="search-x" class="w-6 h-6 mx-auto text-amber-500 mb-2"></i><p class="text-sm font-semibold theme-text-primary">Data tidak ditemukan</p><p class="text-xs theme-text-muted mt-1">Nomor order tidak cocok. Periksa kembali penulisan nomor order.</p></div>';
+        const message = trackingSkhpMode === 'outside'
+          ? 'Nomor order tidak cocok. Periksa kembali penulisan nomor order.'
+          : 'Nama pemilik atau nomor order tidak ditemukan. Coba kata kunci lain.';
+        container.innerHTML = `<div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center"><i data-lucide="search-x" class="w-6 h-6 mx-auto text-amber-500 mb-2"></i><p class="text-sm font-semibold theme-text-primary">Data tidak ditemukan</p><p class="text-xs theme-text-muted mt-1">${message}</p></div>`;
         if (typeof lucide !== 'undefined') lucide.createIcons();
         return;
       }
-      const r = matches[0];
-      container.innerHTML = `
+
+      const renderRecord = r => `
         <article class="rounded-xl border theme-card p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
             <div class="min-w-0"><p class="text-[10px] uppercase tracking-wider theme-text-muted">Nomor Order</p><p class="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-300 break-all">${escapeHtml(r.order)}</p><p class="text-sm font-semibold theme-text-primary mt-1">${escapeHtml(r.company || '-')}</p></div>
@@ -1653,6 +1691,10 @@
           <div class="text-xs"><span class="theme-text-muted">Nama Penera</span><p class="theme-text-primary font-medium mt-0.5">${escapeHtml(r.penera || '-')}</p></div>
           <div class="pt-2 border-t theme-border flex flex-wrap items-center justify-between gap-2"><span class="text-xs theme-text-muted">Dokumen SKHP</span>${trackingSkhpFileHtml(r.fileSkhp, r.order, r.tanggalPeneraan)}</div>
         </article>`;
+
+      container.innerHTML = trackingSkhpMode === 'outside'
+        ? renderRecord(matches[0])
+        : `<p class="text-xs theme-text-muted">Ditemukan ${matches.length} data.</p>${matches.map(renderRecord).join('')}`;
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
