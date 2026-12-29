@@ -240,6 +240,58 @@
 </head>
 <body class="min-h-screen antialiased flex flex-col lg:flex-row">
 
+  <!-- HALAMAN AWAL / PASSWORD DASHBOARD -->
+  <section id="landingGate"
+    class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950 px-4 py-8"
+    aria-label="Halaman awal Dashboard Peneraan">
+    <div class="pointer-events-none absolute inset-0 opacity-30"
+      style="background:radial-gradient(circle at 50% 12%,rgba(8,145,178,.32),transparent 42%),radial-gradient(circle at 85% 85%,rgba(79,70,229,.22),transparent 38%);"></div>
+    <div class="relative w-full max-w-xl rounded-3xl border border-white/10 bg-slate-900/95 p-6 text-center shadow-2xl sm:p-9">
+      <div class="mx-auto mb-5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
+        <img src="https://drive.google.com/thumbnail?id=1hpxQcIckwfeeBg-PiMN6n2WGsd1Vf2vS&sz=w256"
+          alt="Logo Pemerintah Kabupaten Tangerang" class="h-full w-full object-contain"
+          referrerpolicy="no-referrer"
+          onerror="this.style.display='none';document.getElementById('landingLogoFallback').classList.remove('hidden');">
+        <i id="landingLogoFallback" data-lucide="shield-check" class="hidden h-12 w-12 text-amber-500"></i>
+      </div>
+
+      <div class="space-y-1 text-center uppercase">
+        <p class="text-sm font-extrabold tracking-[.14em] text-amber-400">Bidang Kemetrologian</p>
+        <p class="text-xs font-bold tracking-wide text-slate-100 sm:text-sm">Dinas Perindustrian dan Perdagangan</p>
+        <p class="text-xs font-semibold tracking-wide text-slate-400">Pemerintah Kabupaten Tangerang</p>
+      </div>
+
+      <div class="mx-auto my-6 h-px w-28 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
+
+      <h1 class="text-2xl font-black tracking-tight text-white sm:text-3xl">DASHBOARD PENERAAN</h1>
+      <p class="mt-2 text-sm leading-relaxed text-slate-300">Pemantauan Progres Pelayanan &amp; Penerbitan SKHP</p>
+
+      <form class="mx-auto mt-7 max-w-sm space-y-3" onsubmit="unlockLandingDashboard(event)">
+        <label for="landingPassword" class="block text-left text-xs font-semibold uppercase tracking-wider text-slate-300">Password Dashboard</label>
+        <input id="landingPassword" type="password" autocomplete="current-password"
+          placeholder="Masukkan password"
+          class="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-center text-base tracking-widest text-white outline-none transition placeholder:tracking-normal placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20">
+        <p id="landingPasswordError" class="hidden text-xs font-medium text-rose-400">Password salah. Silakan coba lagi.</p>
+        <button type="submit"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110 active:scale-[.99]">
+          <i data-lucide="lock-keyhole" class="h-4 w-4"></i>Masuk Dashboard
+        </button>
+      </form>
+
+      <div class="my-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+        <span class="h-px flex-1 bg-slate-700"></span>atau<span class="h-px flex-1 bg-slate-700"></span>
+      </div>
+
+      <button type="button" onclick="openTrackingSkhpModal()"
+        class="mx-auto flex w-full max-w-sm items-center justify-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-4 py-3 text-sm font-bold text-cyan-300 transition hover:bg-cyan-400/20">
+        <i data-lucide="search-check" class="h-4 w-4"></i>Tracking SKHP
+      </button>
+      <p class="mt-5 text-[10px] text-slate-500">Layanan Informasi Status Pelayanan Kemetrologian</p>
+    </div>
+  </section>
+
+
+
   <!-- MOBILE SIDEBAR OVERLAY -->
   <div id="mobileSidebarBackdrop"
        onclick="toggleMobileSidebar(false)"
@@ -1177,7 +1229,7 @@
   </div>
 
   <!-- MODAL TRACKING SKHP -->
-  <div id="trackingSkhpModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="trackingSkhpTitle" onclick="if(event.target===this) closeTrackingSkhpModal()">
+  <div id="trackingSkhpModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="trackingSkhpTitle" onclick="if(event.target===this) closeTrackingSkhpModal()">
     <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl theme-card border shadow-2xl">
       <div class="flex items-start justify-between gap-3 p-5 border-b theme-border">
         <div class="flex items-center gap-3">
@@ -1269,8 +1321,6 @@
     const INPUT_FORM_URL = 'https://script.google.com/macros/s/AKfycbyIMeXfnhC1lS21MucUyFjTJHJlJIQ-eRcdeuFXjT8dzOweIZ6W2KYsqroJKV-IRsdpVA/exec';
     const EXTERNAL_ACTIVITY_URL = 'https://script.google.com/macros/s/AKfycbyJnEa_MyVdml6GimIglmYYPD747o4ISsOLN4BpMGMloZWmFgGIPxTpiCAGmYrgSPzY/exec';
     let passwordModalPurpose = 'input';
-    let statusAkhirUnlocked = false;
-    let statusAllUnlocked = false;
     const INPUT_FORM_PASSWORD = 'uml72';
     const SHEET_NAMES = {
       aktif: 'Status Aktif',
@@ -1628,9 +1678,23 @@
       }
     }
 
+    function unlockLandingDashboard(event) {
+      event.preventDefault();
+      const input = document.getElementById('landingPassword');
+      const error = document.getElementById('landingPasswordError');
+      if ((input?.value || '').trim() !== INPUT_FORM_PASSWORD) {
+        if (error) error.classList.remove('hidden');
+        if (input) { input.value = ''; input.focus(); }
+        return;
+      }
+      if (error) error.classList.add('hidden');
+      document.getElementById('landingGate')?.classList.add('hidden');
+      input?.blur();
+    }
+
     function openInputPasswordModal(purpose = 'input') {
       toggleMobileSidebar(false);
-      passwordModalPurpose = ['rekap', 'statusAll', 'statusAkhir'].includes(purpose) ? purpose : 'input';
+      passwordModalPurpose = purpose === 'rekap' ? 'rekap' : 'input';
       resetInputPasswordVisibility();
       const modal = document.getElementById('inputPasswordModal');
       const input = document.getElementById('inputFormPassword');
@@ -1639,11 +1703,9 @@
       const description = document.getElementById('inputPasswordDescription');
       const submitText = document.getElementById('inputPasswordSubmitText');
       const isRekap = passwordModalPurpose === 'rekap';
-      const isStatusAll = passwordModalPurpose === 'statusAll';
-      const isStatusAkhir = passwordModalPurpose === 'statusAkhir';
-      if (title) title.textContent = isStatusAkhir ? 'Akses Status Akhir' : (isStatusAll ? 'Akses Status All' : (isRekap ? 'Akses Rekap Aktivitas Kerja' : 'Akses Input Aktivitas'));
-      if (description) description.textContent = isStatusAkhir ? 'Masukkan password untuk melihat data Status Akhir' : (isStatusAll ? 'Masukkan password untuk melihat data Status All' : (isRekap ? 'Masukkan password untuk membuka Rekap Aktivitas Kerja' : 'Masukkan password untuk membuka form Input Aktivitas'));
-      if (submitText) submitText.textContent = isStatusAkhir ? 'Buka Status Akhir' : (isStatusAll ? 'Buka Status All' : (isRekap ? 'Buka Rekap' : 'Buka Form'));
+      if (title) title.textContent = isRekap ? 'Akses Rekap Aktivitas Kerja' : 'Akses Input Aktivitas';
+      if (description) description.textContent = isRekap ? 'Masukkan password untuk membuka Rekap Aktivitas Kerja' : 'Masukkan password untuk membuka form Input Aktivitas';
+      if (submitText) submitText.textContent = isRekap ? 'Buka Rekap' : 'Buka Form';
       if (errEl) errEl.classList.add('hidden');
       if (input) {
         input.value = '';
@@ -1679,20 +1741,6 @@
       const entered = (input && input.value || '').trim();
 
       if (entered === INPUT_FORM_PASSWORD) {
-        if (passwordModalPurpose === 'statusAkhir') {
-          statusAkhirUnlocked = true;
-          closeInputPasswordModal();
-          showStatusPage('akhir');
-          return;
-        }
-        if (passwordModalPurpose === 'statusAll') {
-          statusAllUnlocked = true;
-          const directAll = document.getElementById('directTableAllSection');
-          if (directAll) directAll.style.display = '';
-          closeInputPasswordModal();
-          showStatusPage('all');
-          return;
-        }
         const destination = passwordModalPurpose === 'rekap' ? EXTERNAL_ACTIVITY_URL : INPUT_FORM_URL;
         // Buka tab kosong langsung dari aksi submit agar tidak dianggap popup otomatis.
         const targetWindow = window.open('about:blank', '_blank');
@@ -3059,13 +3107,11 @@
     }
 
     function requestStatusAllAccess() {
-      if (statusAllUnlocked) { showStatusPage('all'); return; }
-      openInputPasswordModal('statusAll');
+      showStatusPage('all');
     }
 
     function requestStatusAkhirAccess() {
-      if (statusAkhirUnlocked) { showStatusPage('akhir'); return; }
-      openInputPasswordModal('statusAkhir');
+      showStatusPage('akhir');
     }
 
 
@@ -3091,10 +3137,6 @@
     }
 
     function showStatusPage(tabKey) {
-      if (tabKey === 'akhir' && !statusAkhirUnlocked) {
-        openInputPasswordModal('statusAkhir');
-        return;
-      }
       const pages = {aktif:'statusPageAktif', akhir:'statusPageAkhir', all:'statusPageAll'};
       Object.entries(pages).forEach(([key,id]) => document.getElementById(id)?.classList.toggle('hidden', key !== tabKey));
       state.activeTab = tabKey;
