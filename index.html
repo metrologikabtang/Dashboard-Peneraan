@@ -289,7 +289,7 @@
 
         <button id="sideNav-akhir"
                 type="button"
-                onclick="navigateToStatusShortcut('akhir')"
+                onclick="requestStatusAkhirAccess()"
                 class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition theme-text-secondary hover:bg-slate-800/40 border border-transparent">
           <span class="flex items-center gap-2.5">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
@@ -1187,18 +1187,17 @@
       <div class="flex items-start justify-between gap-3 p-5 border-b theme-border">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-500 border border-cyan-500/30 flex items-center justify-center"><i data-lucide="search-check" class="w-5 h-5"></i></div>
-          <div><h3 id="trackingSkhpTitle" class="text-base font-bold theme-text-primary">Tracking SKHP</h3><p class="text-xs theme-text-muted mt-0.5">Cari berdasarkan nama perusahaan atau nomor order.</p></div>
+          <div><h3 id="trackingSkhpTitle" class="text-base font-bold theme-text-primary">Tracking SKHP</h3></div>
         </div>
         <button type="button" onclick="closeTrackingSkhpModal()" class="p-2 rounded-lg theme-elevated theme-text-muted border" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-4">
-        <label for="trackingSkhpQuery" class="block text-xs font-semibold theme-text-secondary">Nama Perusahaan / Nomor Order</label>
+        <label for="trackingSkhpQuery" class="block text-xs font-semibold theme-text-secondary">Nomor Order</label>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="trackingSkhpQuery" type="search" autocomplete="off" oninput="searchTrackingSkhp()" onkeydown="if(event.key==='Escape') closeTrackingSkhpModal()" placeholder="Contoh: PT Maju Jaya atau ORD-2026-001" class="flex-1 min-w-0 rounded-xl px-4 py-3 theme-input border text-sm theme-text-primary focus:outline-none focus:border-cyan-500" />
+          <input id="trackingSkhpQuery" type="search" autocomplete="off" oninput="searchTrackingSkhp()" onkeydown="if(event.key==='Escape') closeTrackingSkhpModal()" placeholder="Masukkan nomor order" class="flex-1 min-w-0 rounded-xl px-4 py-3 theme-input border text-sm theme-text-primary focus:outline-none focus:border-cyan-500" />
           <button type="button" onclick="searchTrackingSkhp()" class="px-4 py-3 rounded-xl text-sm font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition"><i data-lucide="search" class="w-4 h-4 inline mr-1"></i>Cari</button>
         </div>
-        <p class="text-[11px] theme-text-muted">Hasil pencarian menampilkan pembaruan status terbaru berdasarkan riwayat Status All, dilengkapi data SKHP jika tersedia.</p>
-        <div id="trackingSkhpResults" class="space-y-3" aria-live="polite"><div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan nama perusahaan atau nomor order untuk memulai pencarian.</div></div>
+        <div id="trackingSkhpResults" class="space-y-3" aria-live="polite"></div>
       </div>
       <div class="px-5 py-3 border-t theme-border flex justify-end"><button type="button" onclick="closeTrackingSkhpModal()" class="px-4 py-2 rounded-xl text-xs font-semibold theme-elevated border theme-text-secondary">Tutup</button></div>
     </div>
@@ -1275,6 +1274,7 @@
     const INPUT_FORM_URL = 'https://script.google.com/macros/s/AKfycbyIMeXfnhC1lS21MucUyFjTJHJlJIQ-eRcdeuFXjT8dzOweIZ6W2KYsqroJKV-IRsdpVA/exec';
     const EXTERNAL_ACTIVITY_URL = 'https://script.google.com/macros/s/AKfycbyJnEa_MyVdml6GimIglmYYPD747o4ISsOLN4BpMGMloZWmFgGIPxTpiCAGmYrgSPzY/exec';
     let passwordModalPurpose = 'input';
+    let statusAkhirUnlocked = false;
     let statusAllUnlocked = false;
     const INPUT_FORM_PASSWORD = 'uml72';
     const SHEET_NAMES = {
@@ -1583,18 +1583,22 @@
       const input = document.getElementById('trackingSkhpQuery');
       const container = document.getElementById('trackingSkhpResults');
       if (!container) return;
-      const q = normalizeKeyName(input?.value || '');
+      const q = String(input?.value || '').trim().toLocaleUpperCase('id-ID').replace(/\s+/g, ' ');
       if (!q) {
-        container.innerHTML = '<div class="rounded-xl border border-dashed p-6 text-center text-sm theme-text-muted">Masukkan nama perusahaan atau nomor order terlebih dahulu.</div>';
+        container.innerHTML = '';
         return;
       }
-      const matches = trackingSkhpLatestRecords().filter(r => normalizeKeyName([r.order,r.company].join(' ')).includes(q));
+      // Harus cocok persis dengan nomor order. Tanda baca dan karakter pembeda dipertahankan.
+      const matches = trackingSkhpLatestRecords().filter(r =>
+        String(r.order || '').trim().toLocaleUpperCase('id-ID').replace(/\s+/g, ' ') === q
+      );
       if (!matches.length) {
-        container.innerHTML = '<div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center"><i data-lucide="search-x" class="w-6 h-6 mx-auto text-amber-500 mb-2"></i><p class="text-sm font-semibold theme-text-primary">Data tidak ditemukan</p><p class="text-xs theme-text-muted mt-1">Periksa kembali nama perusahaan atau nomor order.</p></div>';
+        container.innerHTML = '<div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-center"><i data-lucide="search-x" class="w-6 h-6 mx-auto text-amber-500 mb-2"></i><p class="text-sm font-semibold theme-text-primary">Data tidak ditemukan</p><p class="text-xs theme-text-muted mt-1">Nomor order tidak cocok. Periksa kembali penulisan nomor order.</p></div>';
         if (typeof lucide !== 'undefined') lucide.createIcons();
         return;
       }
-      container.innerHTML = `<p class="text-xs theme-text-muted">Ditemukan <strong class="theme-text-primary">${matches.length}</strong> order yang cocok.</p>` + matches.slice(0,15).map(r => `
+      const r = matches[0];
+      container.innerHTML = `
         <article class="rounded-xl border theme-card p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
             <div class="min-w-0"><p class="text-[10px] uppercase tracking-wider theme-text-muted">Nomor Order</p><p class="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-300 break-all">${escapeHtml(r.order)}</p><p class="text-sm font-semibold theme-text-primary mt-1">${escapeHtml(r.company || '-')}</p></div>
@@ -1603,7 +1607,7 @@
           <div class="rounded-lg theme-subtle p-3"><p class="text-[10px] uppercase tracking-wider theme-text-muted mb-1">Status Terakhir</p><div>${getStatusBadgeHtml(r.status || 'Belum ada status')}</div><p class="text-[11px] theme-text-muted mt-2">Pembaruan: ${escapeHtml(r.waktu || '-')}</p></div>
           <div class="text-xs"><span class="theme-text-muted">Nama Penera</span><p class="theme-text-primary font-medium mt-0.5">${escapeHtml(r.penera || '-')}</p></div>
           <div class="pt-2 border-t theme-border flex flex-wrap items-center justify-between gap-2"><span class="text-xs theme-text-muted">Dokumen SKHP</span>${trackingSkhpFileHtml(r.fileSkhp, r.order, r.tanggalPeneraan)}</div>
-        </article>`).join('');
+        </article>`;
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
@@ -1631,7 +1635,7 @@
 
     function openInputPasswordModal(purpose = 'input') {
       toggleMobileSidebar(false);
-      passwordModalPurpose = ['rekap', 'statusAll'].includes(purpose) ? purpose : 'input';
+      passwordModalPurpose = ['rekap', 'statusAll', 'statusAkhir'].includes(purpose) ? purpose : 'input';
       resetInputPasswordVisibility();
       const modal = document.getElementById('inputPasswordModal');
       const input = document.getElementById('inputFormPassword');
@@ -1641,9 +1645,10 @@
       const submitText = document.getElementById('inputPasswordSubmitText');
       const isRekap = passwordModalPurpose === 'rekap';
       const isStatusAll = passwordModalPurpose === 'statusAll';
-      if (title) title.textContent = isStatusAll ? 'Akses Status All' : (isRekap ? 'Akses Rekap Aktivitas Kerja' : 'Akses Input Aktivitas');
-      if (description) description.textContent = isStatusAll ? 'Masukkan password untuk melihat data Status All' : (isRekap ? 'Masukkan password untuk membuka Rekap Aktivitas Kerja' : 'Masukkan password untuk membuka form Input Aktivitas');
-      if (submitText) submitText.textContent = isStatusAll ? 'Buka Status All' : (isRekap ? 'Buka Rekap' : 'Buka Form');
+      const isStatusAkhir = passwordModalPurpose === 'statusAkhir';
+      if (title) title.textContent = isStatusAkhir ? 'Akses Status Akhir' : (isStatusAll ? 'Akses Status All' : (isRekap ? 'Akses Rekap Aktivitas Kerja' : 'Akses Input Aktivitas'));
+      if (description) description.textContent = isStatusAkhir ? 'Masukkan password untuk melihat data Status Akhir' : (isStatusAll ? 'Masukkan password untuk melihat data Status All' : (isRekap ? 'Masukkan password untuk membuka Rekap Aktivitas Kerja' : 'Masukkan password untuk membuka form Input Aktivitas'));
+      if (submitText) submitText.textContent = isStatusAkhir ? 'Buka Status Akhir' : (isStatusAll ? 'Buka Status All' : (isRekap ? 'Buka Rekap' : 'Buka Form'));
       if (errEl) errEl.classList.add('hidden');
       if (input) {
         input.value = '';
@@ -1679,6 +1684,12 @@
       const entered = (input && input.value || '').trim();
 
       if (entered === INPUT_FORM_PASSWORD) {
+        if (passwordModalPurpose === 'statusAkhir') {
+          statusAkhirUnlocked = true;
+          closeInputPasswordModal();
+          showStatusPage('akhir');
+          return;
+        }
         if (passwordModalPurpose === 'statusAll') {
           statusAllUnlocked = true;
           const directAll = document.getElementById('directTableAllSection');
@@ -3057,6 +3068,11 @@
       openInputPasswordModal('statusAll');
     }
 
+    function requestStatusAkhirAccess() {
+      if (statusAkhirUnlocked) { showStatusPage('akhir'); return; }
+      openInputPasswordModal('statusAkhir');
+    }
+
 
 
     function setupSeparateStatusPages() {
@@ -3080,6 +3096,10 @@
     }
 
     function showStatusPage(tabKey) {
+      if (tabKey === 'akhir' && !statusAkhirUnlocked) {
+        openInputPasswordModal('statusAkhir');
+        return;
+      }
       const pages = {aktif:'statusPageAktif', akhir:'statusPageAkhir', all:'statusPageAll'};
       Object.entries(pages).forEach(([key,id]) => document.getElementById(id)?.classList.toggle('hidden', key !== tabKey));
       state.activeTab = tabKey;
